@@ -4,7 +4,7 @@ using System.Collections.Generic;
 
 public class SkinManager
 {
-
+    private const string basePath = "Assets/Art/Skins/";
 
     public static Sprite LoadPawnSprite(string skinName, string color)
     {
@@ -88,7 +88,7 @@ public class SkinManager
 
     public static Sprite LoadThumbnail(string skinName)
     {
-        string path = $"Skins/{skinName}/Thumbnail/thumbnail";
+        string path = $"{basePath}{skinName}/Thumbnail/thumbnail.png";
         return AssetDatabase.LoadAssetAtPath<Sprite>(path);
     }
 }

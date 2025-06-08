@@ -10,6 +10,8 @@ public class TestPieceMover : MonoBehaviour
         if (Input.GetKeyDown(KeyCode.Space))
         {
             pieceToMove.Move(stepsToMove);
+            PlayerManager.Instance.CheckCapture(pieceToMove);
         }
     }
+
 }

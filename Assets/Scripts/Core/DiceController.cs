@@ -3,37 +3,105 @@ using UnityEngine.UI;
 
 public class DiceController : MonoBehaviour
 {
-    public Button rollButton;
-    public GameObject[] diceFaces;
+  public static DiceController Instance;
+  [SerializeField] private Button rollButton;
+  public GameObject[] diceFaces;
 
-    public void RollDice()
+  private void Awake()
+  {
+    if (Instance != null && Instance != this)
     {
-        int roll = Random.Range(1, 7);
-        Debug.Log("Rolou: " + roll);
-        UpdateDiceFace(roll);
-
-        PlayerManager.Instance.SetRolledValue(roll);
-
-        var movable = PlayerManager.Instance.GetMovablePieces(roll);
-        if (movable.Count == 0)
-        {
-            Debug.Log("Nenhuma peça pode se mover. Passando o turno...");
-            PlayerManager.Instance.NextTurn();
-        }
-        else
-        {
-            PlayerManager.Instance.AllowSelection(true);
-        }
+      Destroy(gameObject); // Evita duplicatas
+      return;
     }
 
-    void UpdateDiceFace(int number)
+    Instance = this;
+    DontDestroyOnLoad(gameObject); // Opcional: mantém entre cenas
+  }
+
+  public void OnRollButtonPressed()
+  {
+    StartCoroutine(RollDice());
+  }
+
+  public System.Collections.IEnumerator RollDice()
+  {
+    DisableRollButon();
+
+    int roll = Random.Range(1, 7);
+
+    SoundManager.Instance.PlayDice();
+
+    yield return StartCoroutine(RollDiceAnimation(roll));
+
+    UpdateDiceFace(roll);
+
+    PlayerAction(roll);
+  }
+
+  void PlayerAction(int roll)
+  {
+    PlayerManager.Instance.SetRolledValue(roll);
+
+    var movable = PlayerManager.Instance.GetMovablePieces(roll);
+    if (movable == null)
     {
-        for (int i = 0; i < diceFaces.Length; i++)
-            diceFaces[i].SetActive(i == number - 1);
+      return;
+    }
+    if (movable.Count == 0)
+    {
+      Debug.Log("Nenhuma peça pode se mover. Passando o turno...");
+      PlayerManager.Instance.NextTurn();
+      return;
     }
 
-    public void EnableRoll()
-    {
-        rollButton.interactable = true;
-    }
+    PlayerManager.Instance.AllowSelection(true);
+  }
+
+  void UpdateDiceFace(int number)
+  {
+    for (int i = 0; i < diceFaces.Length; i++)
+      diceFaces[i].SetActive(i == number - 1);
+  }
+
+  void DisableRollButon()
+  {
+    rollButton.interactable = false;
+  }
+
+  public void EnableRollButton()
+  {
+    rollButton.interactable = true;
+  }
+
+  System.Collections.IEnumerator RollDiceAnimation(int result)
+  {
+      int totalFaces = diceFaces.Length;
+      int totalSteps = totalFaces * 2 + result - 1; // 2 voltas + resultado
+
+      int currentIndex = 0;
+
+      for (int i = 0; i < totalSteps; i++)
+      {
+          // Desativa todas as faces
+          for (int j = 0; j < totalFaces; j++)
+          {
+              diceFaces[j].SetActive(false);
+          }
+
+          // Ativa a próxima face
+          diceFaces[currentIndex].SetActive(true);
+
+          currentIndex = (currentIndex + 1) % totalFaces;
+
+          yield return new WaitForSeconds(0.07f); // velocidade da rotação
+      }
+
+      // Corrige para ativar apenas o resultado final
+      for (int j = 0; j < totalFaces; j++)
+      {
+          diceFaces[j].SetActive(j == result - 1);
+      }
+  }
+
 }
