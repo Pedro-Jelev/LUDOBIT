@@ -20,12 +20,21 @@ public class DiceController : MonoBehaviour
     DontDestroyOnLoad(gameObject); // Opcional: mantém entre cenas
   }
 
-  public void RollDice()
+  public void OnRollButtonPressed()
   {
-    Debug.Log(rollButton.enabled);
+    StartCoroutine(RollDice());
+  }
+
+  public System.Collections.IEnumerator RollDice()
+  {
     DisableRollButon();
+
     int roll = Random.Range(1, 7);
-    Debug.Log("Rolou: " + roll);
+
+    SoundManager.Instance.PlayDice();
+
+    yield return StartCoroutine(RollDiceAnimation(roll));
+
     UpdateDiceFace(roll);
 
     PlayerAction(roll);
@@ -40,7 +49,6 @@ public class DiceController : MonoBehaviour
     {
       return;
     }
-
     if (movable.Count == 0)
     {
       Debug.Log("Nenhuma peça pode se mover. Passando o turno...");
@@ -66,4 +74,35 @@ public class DiceController : MonoBehaviour
   {
     rollButton.interactable = true;
   }
+
+  System.Collections.IEnumerator RollDiceAnimation(int result)
+  {
+      int totalFaces = diceFaces.Length;
+      int totalSteps = totalFaces * 2 + result - 1; // 2 voltas + resultado
+
+      int currentIndex = 0;
+
+      for (int i = 0; i < totalSteps; i++)
+      {
+          // Desativa todas as faces
+          for (int j = 0; j < totalFaces; j++)
+          {
+              diceFaces[j].SetActive(false);
+          }
+
+          // Ativa a próxima face
+          diceFaces[currentIndex].SetActive(true);
+
+          currentIndex = (currentIndex + 1) % totalFaces;
+
+          yield return new WaitForSeconds(0.07f); // velocidade da rotação
+      }
+
+      // Corrige para ativar apenas o resultado final
+      for (int j = 0; j < totalFaces; j++)
+      {
+          diceFaces[j].SetActive(j == result - 1);
+      }
+  }
+
 }
