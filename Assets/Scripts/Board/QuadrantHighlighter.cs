@@ -2,25 +2,35 @@ using UnityEngine;
 
 public class QuadrantHighlighter : MonoBehaviour
 {
-    public static QuadrantHighlighter Instance;
+
+    public static QuadrantHighlighter Instance { get; private set; }
 
     public GameObject redHighlight;
     public GameObject blueHighlight;
     public GameObject greenHighlight;
     public GameObject yellowHighlight;
 
-    void Awake()
+    private void Awake()
     {
-        if (Instance == null) Instance = this;
-        else Destroy(gameObject);
+        // Configuração do Singleton.
+        if (Instance != null && Instance != this)
+        {
+            Destroy(gameObject);
+        }
+        else
+        {
+            Instance = this;
+        }
     }
 
     public void Highlight(string color)
     {
-        redHighlight.SetActive(color == "RED");
-        blueHighlight.SetActive(color == "BLUE");
-        greenHighlight.SetActive(color == "GREEN");
-        yellowHighlight.SetActive(color == "YELLOW");
+        // Usar uma string torna a chamada mais simples a partir de outros scripts.
+        // A comparação não diferencia maiúsculas de minúsculas por segurança.
+        redHighlight.SetActive(color.Equals("RED", System.StringComparison.OrdinalIgnoreCase));
+        blueHighlight.SetActive(color.Equals("BLUE", System.StringComparison.OrdinalIgnoreCase));
+        greenHighlight.SetActive(color.Equals("GREEN", System.StringComparison.OrdinalIgnoreCase));
+        yellowHighlight.SetActive(color.Equals("YELLOW", System.StringComparison.OrdinalIgnoreCase));
     }
 
     public void ClearAll()
