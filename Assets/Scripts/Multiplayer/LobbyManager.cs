@@ -16,8 +16,6 @@ public class LobbyManager : MonoBehaviour
   private bool isServicesInitialized = false;
 
   public const string KEY_PLAYER_NAME = "PlayerName";
-  /*   public const string KEY_GAME_MODE = "GameMode";
-   */
   public event EventHandler OnLeftLobby;
   public event EventHandler<LobbyEventArgs> OnJoinedLobby;
   public event EventHandler<LobbyEventArgs> OnJoinedLobbyUpdate;
