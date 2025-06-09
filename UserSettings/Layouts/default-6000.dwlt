@@ -19,7 +19,7 @@ MonoBehaviour:
     width: 1366
     height: 677
   m_ShowMode: 4
-  m_Title: Hierarchy
+  m_Title: Project
   m_RootView: {fileID: 6}
   m_MinSize: {x: 875, y: 300}
   m_MaxSize: {x: 10000, y: 10000}
@@ -43,8 +43,8 @@ MonoBehaviour:
     y: 0
     width: 393
     height: 621
-  m_MinSize: {x: 275, y: 50}
-  m_MaxSize: {x: 4000, y: 4000}
+  m_MinSize: {x: 276, y: 76}
+  m_MaxSize: {x: 4001, y: 4026}
   m_ActualView: {fileID: 14}
   m_Panes:
   - {fileID: 14}
@@ -74,7 +74,7 @@ MonoBehaviour:
   m_MinSize: {x: 300, y: 100}
   m_MaxSize: {x: 24288, y: 16192}
   vertical: 0
-  controlID: 37
+  controlID: 46
   draggingID: 0
 --- !u!114 &4
 MonoBehaviour:
@@ -225,7 +225,7 @@ MonoBehaviour:
   m_MinSize: {x: 200, y: 100}
   m_MaxSize: {x: 16192, y: 16192}
   vertical: 1
-  controlID: 38
+  controlID: 47
   draggingID: 0
 --- !u!114 &10
 MonoBehaviour:
@@ -251,7 +251,7 @@ MonoBehaviour:
   m_MinSize: {x: 200, y: 50}
   m_MaxSize: {x: 16192, y: 8096}
   vertical: 0
-  controlID: 39
+  controlID: 38
   draggingID: 0
 --- !u!114 &11
 MonoBehaviour:
@@ -363,7 +363,7 @@ MonoBehaviour:
     m_SkipHidden: 0
     m_SearchArea: 1
     m_Folders:
-    - Assets/Scenes
+    - Assets/Prefabs
     m_Globs: []
     m_ProductIds: 
     m_AnyWithAssetOrigin: 0
@@ -373,16 +373,16 @@ MonoBehaviour:
   m_ViewMode: 1
   m_StartGridSize: 64
   m_LastFolders:
-  - Assets/Scenes
+  - Assets/Prefabs
   m_LastFoldersGridSize: -1
   m_LastProjectPath: C:\Users\odann\.vscode\LudoFatec\LUDOBIT
   m_LockTracker:
     m_IsLocked: 0
   m_FolderTreeState:
-    scrollPos: {x: 0, y: 83}
-    m_SelectedIDs: 440c0100
-    m_LastClickedID: 68676
-    m_ExpandedIDs: 00000000e40b0100e60b0100e80b0100ea0b0100ec0b010000ca9a3b
+    scrollPos: {x: 0, y: 55}
+    m_SelectedIDs: 90ef0000
+    m_LastClickedID: 61328
+    m_ExpandedIDs: 00000000ccec000000ca9a3b
     m_RenameOverlay:
       m_UserAcceptedRename: 0
       m_Name: 
@@ -411,7 +411,7 @@ MonoBehaviour:
     scrollPos: {x: 0, y: 0}
     m_SelectedIDs: 
     m_LastClickedID: 0
-    m_ExpandedIDs: 00000000e40b0100e60b0100e80b0100ea0b0100ec0b0100
+    m_ExpandedIDs: 00000000ccec0000
     m_RenameOverlay:
       m_UserAcceptedRename: 0
       m_Name: 
@@ -557,9 +557,9 @@ MonoBehaviour:
   m_SceneHierarchy:
     m_TreeViewState:
       scrollPos: {x: 0, y: 0}
-      m_SelectedIDs: 4a2bffff
-      m_LastClickedID: -54454
-      m_ExpandedIDs: e82bffff9c2cffff863dffffb046ffff4c4dffff8853ffff7656ffff0e62ffff8070ffffa872ffff4a73ffff4c83ffff5085fffff486ffffdc87ffff928affff388bffffee8bffffe48efffff88fffff0896ffff9c97ffff4c9bffff549cffff06a2ffff8aa3ffff80a4ffff36a5ffff7ca8ffff80a9ffff5eaaffff24b5ffffa8b9ffff66baffff36bffffff4ffffff100e0100300e01000a0f0100620f010070130100a61301009e150100301601003a1701008617010020190100401901002c1a0100341a0100561a0100261b0100561b01006e1c01001e1d01003c1d0100721f01007c1f010022200100f2200100122201002a220100742201003426010064260100362701008e270100a6280100c6280100f02d01004e2e01008e2e0100ec2e01002630010056300100743101009c360100e8360100183a0100603a01006a3a0100
+      m_SelectedIDs: 36f20000
+      m_LastClickedID: 0
+      m_ExpandedIDs: 9c8afffff68effffd498ffff5499ffff5699ffff1ca0ffffc0a3ffff3aacfffff6acffffb6e8fffff2e8ffff30edffff66efffffa2efffff50f7fffffcfafffff4ffffffa6f30000daf30000f2f3000006f400003cf40000e8f7000034f80000b2ff0000e6ff0000feff0000120001004604010092040100aa040100e6040100
       m_RenameOverlay:
         m_UserAcceptedRename: 0
         m_Name: 
@@ -1177,9 +1177,9 @@ MonoBehaviour:
   m_AudioPlay: 0
   m_DebugDrawModesUseInteractiveLightBakingData: 0
   m_Position:
-    m_Target: {x: 66.34939, y: 493.24417, z: -5.5779757}
+    m_Target: {x: 889.19055, y: 544.17523, z: -6.7399044}
     speed: 2
-    m_Value: {x: 66.34939, y: 493.24417, z: -5.5779757}
+    m_Value: {x: 889.19055, y: 544.17523, z: -6.7399044}
   m_RenderMode: 0
   m_CameraMode:
     drawMode: 0
@@ -1229,9 +1229,9 @@ MonoBehaviour:
     speed: 2
     m_Value: {x: 0, y: 0, z: 0, w: 1}
   m_Size:
-    m_Target: 567.79535
+    m_Target: 683.9881
     speed: 2
-    m_Value: 567.79535
+    m_Value: 683.9881
   m_Ortho:
     m_Target: 1
     speed: 2
