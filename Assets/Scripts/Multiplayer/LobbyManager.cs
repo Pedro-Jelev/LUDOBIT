@@ -3,16 +3,17 @@ using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using Unity.Collections;
+using Unity.Netcode;
 using Unity.Services.Authentication;
 using Unity.Services.Core;
 using Unity.Services.Lobbies;
 using Unity.Services.Lobbies.Models;
 using UnityEngine;
 
-public class LobbyManager : MonoBehaviour
+public class LobbyManager : NetworkBehaviour
 {
   public static LobbyManager Instance;
-  public string lobbyName;
+  private string lobbyName;
   private bool isServicesInitialized = false;
 
   public const string KEY_PLAYER_NAME = "PlayerName";
@@ -69,7 +70,7 @@ public class LobbyManager : MonoBehaviour
     };
 
     await AuthenticationService.Instance.SignInAnonymouslyAsync();
-    Debug.Log("Autentticado: " + AuthenticationService.Instance.PlayerId);
+    PlayerData.Instance.Lobby_Authentication = AuthenticationService.Instance.PlayerId;
     isServicesInitialized = true;
   }
 
@@ -130,7 +131,10 @@ public class LobbyManager : MonoBehaviour
 
   public bool IsLobbyHost()
   {
-    return joinedLobby != null && joinedLobby.HostId == AuthenticationService.Instance.PlayerId;
+    Debug.Log(GetJoinedLobby());
+    Debug.Log(PlayerData.Instance.Lobby_Authentication);
+    Debug.Log(joinedLobby != null);
+    return joinedLobby != null && joinedLobby.HostId == PlayerData.Instance.Lobby_Authentication;
   }
 
   private bool IsPlayerInLobby()
@@ -150,7 +154,7 @@ public class LobbyManager : MonoBehaviour
 
   private Player GetPlayer()
   {
-    return new Player(AuthenticationService.Instance.PlayerId, null, new Dictionary<string, PlayerDataObject>
+    return new Player(PlayerData.Instance.Lobby_Authentication, null, new Dictionary<string, PlayerDataObject>
     {
       {KEY_PLAYER_NAME, new PlayerDataObject(PlayerDataObject.VisibilityOptions.Public, playerName)}
     });
@@ -166,7 +170,7 @@ public class LobbyManager : MonoBehaviour
       Player = player,
       IsPrivate = isPrivate,
     };
-    Lobby lobby = await LobbyService.Instance.CreateLobbyAsync(lobbyName, maxPlayers, options);
+    Lobby lobby = await LobbyService.Instance.CreateLobbyAsync(PlayerData.Instance.NomeUsuario, maxPlayers, options);
     joinedLobby = lobby;
     OnJoinedLobby?.Invoke(this, new LobbyEventArgs { lobby = joinedLobby });
 
@@ -223,11 +227,50 @@ public class LobbyManager : MonoBehaviour
     }
   }
 
+  public void StartGame()
+  {
+    Debug.Log(IsLobbyHost());
+    if (!IsLobbyHost()) return;
+
+    try
+    {
+      // PASSO 1: Preencher os dados dos jogadores
+      foreach (var player in joinedLobby.Players)
+      {
+        // Encontra o NetworkClient correspondente ao PlayerId do Lobby
+        foreach (var client in NetworkManager.Singleton.ConnectedClientsList)
+        {
+          if (client.PlayerObject.IsOwner && client.PlayerObject.GetComponent<PlayerData>() != null)
+          {
+            var playerData = client.PlayerObject.GetComponent<PlayerData>();
+
+            // Pega os dados do Lobby e os atribui à NetworkVariable
+            if (player.Id == client.ClientId.ToString())
+            {
+              string nameFromLobby = player.Data[KEY_PLAYER_NAME].Value;
+              playerData.NomeUsuario = nameFromLobby;
+              Debug.Log($"Dados definidos para {nameFromLobby}");
+            }
+          }
+        }
+      }
+
+      // PASSO 2: Carregar a cena
+      string gameSceneName = "SuaCenaDeJogo";
+      NetworkManager.Singleton.SceneManager.LoadScene(gameSceneName, UnityEngine.SceneManagement.LoadSceneMode.Single);
+    }
+    catch (System.Exception e)
+    {
+      Debug.LogError($"Falha ao iniciar o jogo: {e.Message}");
+    }
+  }
+
   private void PrintPlayers()
   {
     Debug.Log("Players in Lobby " + joinedLobby.Name);
     foreach (Player player in joinedLobby.Players)
     {
+      Debug.Log(joinedLobby.HostId == PlayerData.Instance.Lobby_Authentication);
       Debug.Log(player.Id);
     }
   }
