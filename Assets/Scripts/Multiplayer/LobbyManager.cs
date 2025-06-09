@@ -41,8 +41,7 @@ public class LobbyManager : MonoBehaviour
 
   private void Start()
   {
-    string name = "pedro_" + UnityEngine.Random.Range(10, 99);
-    Authenticated(name);
+    Authenticated(PlayerData.Instance.NomeUsuario);
   }
   private void Awake()
   {
@@ -52,7 +51,7 @@ public class LobbyManager : MonoBehaviour
   private void Update()
   {
     if (!isServicesInitialized) return;
-    HandleRefreshLobbyList();
+    // HandleRefreshLobbyList();
     HandleLobbyHeartbeat();
     HandleLobbyPolling();
   }
@@ -70,6 +69,7 @@ public class LobbyManager : MonoBehaviour
     };
 
     await AuthenticationService.Instance.SignInAnonymouslyAsync();
+    Debug.Log("Autentticado: " + AuthenticationService.Instance.PlayerId);
     isServicesInitialized = true;
   }
 

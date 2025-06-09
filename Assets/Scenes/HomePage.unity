@@ -679,7 +679,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ef213ca33bee20749803e0a970f5c80a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  sceneName: Sala
+  sceneName: ProcurarSala
   fadePanel: {fileID: 68248190}
   fadeDuration: 1
 --- !u!4 &360077454
