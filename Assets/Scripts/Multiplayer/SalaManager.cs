@@ -3,36 +3,29 @@ using UnityEngine.UI;
 using Unity.Netcode;
 using UnityEngine.SceneManagement;
 using System.Collections.Generic;
-using UnityEngine.Networking; // Adicionado para chamadas de API
-using System.Collections;      // Adicionado para Coroutines
-using System.Linq;             // Adicionado para facilitar buscas na lista
 
 public class SalaManager : NetworkBehaviour
 {
-    [Header("Configurações da API")]
-    [SerializeField] private string apiUrlBase = "https://ludobit.onrender.com/api/inventario/";
-    [SerializeField] private GameObject loadingPanel; // Painel para mostrar "Carregando..."
-
     [Header("Botões de Cor")]
     public Button botaoVermelho;
     public Button botaoAzul;
     public Button botaoVerde;
     public Button botaoAmarelo;
-
+    
     [Header("Botão Jogar")]
     public Button botaoJogar;
-
+    
     [Header("Seleção de Skin")]
-    public Image skinThumbnailImage;
+    public Image skinThumbnailImage; // Imagem para mostrar a miniatura da skin
     public Button botaoSkinAnterior;
     public Button botaoSkinProxima;
-
-    // Esta lista agora será preenchida pela API, não mais fixa no código.
-    private List<string> availableSkinNames = new List<string>();
+    
+    // Lista de nomes das skins disponíveis (correspondem aos nomes das pastas em Resources/Skins)
+    private List<string> availableSkinNames = new List<string> { "Standard", "Jungle", "HarryPotter", "StarWars" };
     private int currentSkinIndex = 0;
     private string selectedSkinName;
 
-    private void Start() // Mudamos de Awake para Start para dar tempo de outros sistemas iniciarem
+    private void Awake()
     {
         // Configura os listeners dos botões
         botaoVermelho.onClick.AddListener(() => RegistrarCor(PlayerDataManager.PlayerColor.red));
@@ -42,96 +35,27 @@ public class SalaManager : NetworkBehaviour
 
         botaoJogar.onClick.AddListener(ValidarEJogar);
 
-        botaoSkinAnterior.onClick.AddListener(SelecionarSkinAnterior);
-        botaoSkinProxima.onClick.AddListener(SelecionarSkinProxima);
+        // Configura os listeners dos botões do carrossel de skins
+        if (botaoSkinAnterior != null)
+            botaoSkinAnterior.onClick.AddListener(SelecionarSkinAnterior);
+        if (botaoSkinProxima != null)
+            botaoSkinProxima.onClick.AddListener(SelecionarSkinProxima);
 
-        // Desativa a UI do carrossel até termos os dados
-        botaoSkinAnterior.interactable = false;
-        botaoSkinProxima.interactable = false;
-
-        // Inicia o processo de carregar o inventário do jogador
-        StartCoroutine(CarregarInventarioDoJogador());
-    }
-
-    private IEnumerator CarregarInventarioDoJogador()
-    {
-        // Pega o PlayerData singleton (o que guarda os dados da conta)
-        var accountData = PlayerData.Instance;
-        if (accountData == null)
-        {
-            Debug.LogError("FATAL: PlayerData (Singleton) não encontrado! Não é possível carregar inventário.");
-            yield break;
-        }
-
-        if (loadingPanel != null) loadingPanel.SetActive(true);
-
-        string urlFinal = apiUrlBase + accountData.ID_Jogador;
-
-        using (UnityWebRequest request = UnityWebRequest.Get(urlFinal))
-        {
-            yield return request.SendWebRequest();
-
-            if (loadingPanel != null) loadingPanel.SetActive(false);
-
-            if (request.result == UnityWebRequest.Result.Success)
-            {
-                string jsonResponse = request.downloadHandler.text;
-                InventarioApiResponse response = JsonUtility.FromJson<InventarioApiResponse>(jsonResponse);
-
-                if (response != null && response.pacotes_comprados != null)
-                {
-                    // Limpa a lista e preenche com os nomes dos pacotes vindos da API
-                    availableSkinNames.Clear();
-                    foreach (var pacote in response.pacotes_comprados)
-                    {
-                        availableSkinNames.Add(pacote.NomePacote);
-                    }
-
-                    // Garante que a skin "Standard" (Padrão) sempre exista na lista
-                    if (!availableSkinNames.Contains("Standard"))
-                    {
-                        availableSkinNames.Insert(0, "Standard");
-                    }
-
-                    // Agora que temos os dados, inicializa o display do carrossel
-                    InicializarDisplayCarrossel();
-                }
-            }
-            else
-            {
-                Debug.LogError($"Erro ao buscar inventário: {request.error}. Usando apenas skin Padrão.");
-                // Plano B: se a API falhar, garante que pelo menos a skin padrão esteja disponível
-                availableSkinNames.Clear();
-                availableSkinNames.Add("Standard");
-                InicializarDisplayCarrossel();
-            }
-        }
-    }
-
-    private void InicializarDisplayCarrossel()
-    {
+        // Inicializa a seleção de skin
         if (availableSkinNames.Count > 0)
         {
-            // Ativa os botões se houver mais de uma skin
-            botaoSkinAnterior.interactable = availableSkinNames.Count > 1;
-            botaoSkinProxima.interactable = availableSkinNames.Count > 1;
-
-            // Tenta encontrar a skin que o jogador já tinha equipada
-            var accountData = PlayerData.Instance;
-            // Precisamos mapear ID_Peao_Equipado para um nome de skin aqui.
-            // Por enquanto, vamos começar do índice 0.
-            currentSkinIndex = 0;
             AtualizarDisplaySkin();
         }
         else
         {
-            Debug.LogError("[SalaManager] Nenhum skin disponível após chamada da API!");
-            if (skinThumbnailImage != null) skinThumbnailImage.gameObject.SetActive(false);
+            Debug.LogError("[SalaManager] Nenhuma skin configurada na lista availableSkinNames!");
+            if (skinThumbnailImage != null) skinThumbnailImage.gameObject.SetActive(false); // Opcional: esconder se não há skins
         }
     }
 
     public override void OnNetworkSpawn()
     {
+        // Mostra "Jogar" apenas para o HOST
         botaoJogar.gameObject.SetActive(IsServer);
     }
 
@@ -156,6 +80,7 @@ public class SalaManager : NetworkBehaviour
         }
         AtualizarDisplaySkin();
     }
+
     private void AtualizarDisplaySkin()
     {
         if (availableSkinNames.Count == 0 || currentSkinIndex < 0 || currentSkinIndex >= availableSkinNames.Count)
