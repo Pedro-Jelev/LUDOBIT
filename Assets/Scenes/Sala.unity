@@ -442,7 +442,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e607d5d5f12383040957ab92e79a5121, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  apiUrlBase: http://seu-servidor.com/api/inventario/
+  apiUrlBase: https://ludobit.onrender.com/api/inventario/
   skinDisplayImage: {fileID: 1500318249}
   nextButton: {fileID: 520648699}
   previousButton: {fileID: 228958111}
