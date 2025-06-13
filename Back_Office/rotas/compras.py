@@ -4,9 +4,10 @@ from db_connection import get_connection
 import json
 import os
 
+app = Flask(__name__)
 compras_bp = Blueprint('compras', __name__)
 
-
+'''
 # Rota para listar compras
 @compras_bp.route('/listar_compras')
 #@admin_required
@@ -126,9 +127,9 @@ def confirmar_delete_compra(id):
     compra = dict(zip(colunas, row))
     conn.close()
     return render_template('confirmar_delete_compra.html', compra=compra)
+'''
 
-
-
+compras_bp = Blueprint('compras', __name__)
 # ----------- ROTAS PARA O UNITY ----------- #
 
 @compras_bp.route('/api/comprar_pacote', methods=['POST'])
@@ -202,4 +203,3 @@ def comprar_pacote_api():
 
     except Exception as e:
         return jsonify({'erro': f'Erro ao realizar a compra: {str(e)}'}), 500
-
