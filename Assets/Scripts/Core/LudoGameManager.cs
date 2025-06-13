@@ -63,6 +63,12 @@ public class LudoGameManager : NetworkBehaviour
             {
                 OnTimerValueChanged(default, turnTimer.Value);
             }
+
+            if (BonusSystem.Instance != null)
+            {
+                onBonusChanged();
+            }
+
         }
     }
 
@@ -71,7 +77,7 @@ public class LudoGameManager : NetworkBehaviour
         if (currentPlayerTurnColor != null) currentPlayerTurnColor.OnValueChanged -= OnTurnColorChanged;
         if (turnTimer != null) turnTimer.OnValueChanged -= OnTimerValueChanged;
     }
-    
+
     private void OnTurnColorChanged(PlayerDataManager.PlayerColor previousColor, PlayerDataManager.PlayerColor newColor)
     {
         // Verifica se a instância do QuadrantHighlighter existe na cena.
@@ -90,6 +96,34 @@ public class LudoGameManager : NetworkBehaviour
         {
             TurnTimerUI.Instance.UpdateTimer(newValue, TurnDuration);
         }
+    }
+
+    private void onBonusChanged()
+    {
+        if (BonusSystem.Instance != null)
+        {
+            updateBonusUIClientRpc();
+        }
+    }
+    private bool updateTurnForBonus()
+    {
+        bool isUpdateTurn = false;
+
+        if (BonusSystem.Instance != null)
+        {
+            isUpdateTurn = BonusSystem.Instance.addMoveCounter();
+            if (isUpdateTurn)
+            {
+                int bonus = UnityEngine.Random.Range(1, 4);
+                BonusSystem.Instance.changeBonusClientRpc(bonus);
+                onBonusChanged();
+            }
+            
+        }
+
+        Debug.Log("Move Counter: "+BonusSystem.Instance.getMoveCounter());
+
+        return isUpdateTurn;
     }
 
     private IEnumerator ServerTurnTimerCoroutine()
@@ -138,6 +172,11 @@ public class LudoGameManager : NetworkBehaviour
         lastDiceRollResult.Value = 0;
         needsToMovePawn.Value = false;
 
+        if (updateTurnForBonus())
+        {
+            onBonusChanged();
+        }
+
         ResetAndStartTurnTimer();
     }
 
@@ -163,7 +202,7 @@ public class LudoGameManager : NetworkBehaviour
         if (isGameOver.Value)
         {
             // Para o timer se o jogo acabar.
-            if(serverTurnTimerCoroutine != null) StopCoroutine(serverTurnTimerCoroutine);
+            if (serverTurnTimerCoroutine != null) StopCoroutine(serverTurnTimerCoroutine);
             return;
         }
 
@@ -195,6 +234,11 @@ public class LudoGameManager : NetworkBehaviour
         consecutiveSixes.Value = 0;
         lastDiceRollResult.Value = 0;
         needsToMovePawn.Value = false;
+
+        if (updateTurnForBonus())
+        {
+            onBonusChanged();
+        }
 
         ResetAndStartTurnTimer();
     }
@@ -261,7 +305,7 @@ public class LudoGameManager : NetworkBehaviour
         // 3. Mostra no console do SERVIDOR quem venceu
         Debug.LogWarning($"!!!!!!!!!! FIM DE JOGO !!!!!!!!!!");
         Debug.LogWarning($"O Vencedor é o Jogador {winnerId} (Cor: {winnerInfo.color})!");
-        
+
         // 4. Envia um comando para TODOS os clientes para que eles também saibam quem venceu
         AnnounceWinnerClientRpc(winnerId, winnerInfo.color);
     }
@@ -275,8 +319,15 @@ public class LudoGameManager : NetworkBehaviour
         // Por enquanto, vamos apenas mostrar no console de cada jogador.
         string winnerMessage = $"FIM DE JOGO! O jogador {winnerColor.ToString().ToUpper()} VENCEU!";
         Debug.Log(winnerMessage);
-        
+
         // Futuramente, você pode chamar algo como:
         // UIManager.Instance.ShowGameOverPopup(winnerMessage);
     }
+    
+    [ClientRpc]
+    public void updateBonusUIClientRpc()
+    {
+        BonusUI.Instance.SetBonusUI(BonusSystem.Instance.getBonusName(), BonusSystem.Instance.getBonusDescription());
+    }
+
 }
