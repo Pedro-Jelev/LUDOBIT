@@ -14,6 +14,8 @@ using Unity.Services.Relay;
 using Unity.Services.Relay.Models;
 using Unity.Netcode.Transports.UTP;
 using UnityEngine.SceneManagement;
+using Unity.Networking.Transport.Relay;
+
 
 public class LobbyManager : NetworkBehaviour
 {
@@ -202,49 +204,53 @@ public class LobbyManager : NetworkBehaviour
   {
     try
     {
-
       int maxPlayers = 4;
       bool isPrivate = false;
 
-      Allocation allocation = await RelayService.Instance.CreateAllocationAsync(4);
-      NetworkManager.Singleton.GetComponent<UnityTransport>().SetRelayServerData(AllocationUtils.ToRelayServerData(allocation, "dtls"));
-      var joinCode = await RelayService.Instance.GetJoinCodeAsync(allocation.AllocationId);
+      // Criar alocação no Relay
+      Allocation allocation = await RelayService.Instance.CreateAllocationAsync(maxPlayers);
+      string joinCode = await RelayService.Instance.GetJoinCodeAsync(allocation.AllocationId);
 
-      Debug.Log($"Código de Relay gerado: {joinCode}");
+      // Configurar RelayServerData
+      RelayServerData relayServerData = new RelayServerData(
+          host: allocation.RelayServer.IpV4,
+          port: (ushort)allocation.RelayServer.Port,
+          allocationId: allocation.AllocationIdBytes,
+          connectionData: allocation.ConnectionData,
+          key: allocation.Key,
+          isSecure: true
+      );
 
+      // Configurar o transporte
+      NetworkManager.Singleton.GetComponent<UnityTransport>().SetRelayServerData(relayServerData);
 
-      // 3. Iniciar o NetworkManager como Host
+      // Iniciar o host
       NetworkManager.Singleton.StartHost();
 
+      // Criar o lobby com os dados do Relay
       Player player = GetPlayer();
-
       CreateLobbyOptions options = new CreateLobbyOptions
       {
         Player = player,
         IsPrivate = isPrivate,
-        IsLocked = false,
         Data = new Dictionary<string, DataObject>
-      {
-        // Adiciona o código do Relay para que os clientes possam encontrá-lo
-        { KEY_RELAY_CODE, new DataObject(DataObject.VisibilityOptions.Public, joinCode) }
-      }
+            {
+                { KEY_RELAY_CODE, new DataObject(DataObject.VisibilityOptions.Public, joinCode) }
+            }
       };
-      Lobby lobby = await LobbyService.Instance.CreateLobbyAsync(PlayerData.Instance.NomeUsuario, maxPlayers, options);
 
+      Lobby lobby = await LobbyService.Instance.CreateLobbyAsync(PlayerData.Instance.NomeUsuario, maxPlayers, options);
       joinedLobby = lobby;
       heartbeatTimer = 15f;
-      Debug.Log(KEY_RELAY_CODE);
-
-      Debug.Log($"Lobby criado com o código: {joinedLobby.LobbyCode} e Relay: {joinCode}");
+      Debug.Log($"Lobby criado com código: {lobby.LobbyCode} e Relay: {joinCode}");
     }
-    catch (System.Exception e)
+    catch (Exception e)
     {
-      Debug.LogError(e);
-      // Limpa os dados para garantir que não estamos em um estado quebrado
+      Debug.LogError($"Erro ao criar lobby: {e}");
       NetworkManager.Singleton.Shutdown();
-
     }
   }
+
 
   public async void RefreshLobbyList()
   {
@@ -288,7 +294,6 @@ public class LobbyManager : NetworkBehaviour
       }
 
       string relayJoinCode = dataObject.Value;
-
       Debug.Log($"Entrando no lobby com código Relay: {relayJoinCode}");
 
       // 2. Juntar-se à alocação do Relay com o código
@@ -298,15 +303,9 @@ public class LobbyManager : NetworkBehaviour
 
       // 3. Configurar o Unity Transport para usar os dados do Relay
       // NetworkManager.Singleton.GetComponent<UnityTransport>().SetRelayServerData(AllocationUtils.ToRelayServerData(joinAllocation, "dtls"));
-
-      UnityTransport transport = NetworkManager.Singleton.GetComponent<UnityTransport>();
-      if (transport == null)
-      {
-        Debug.LogError("CRÍTICO: Componente UnityTransport não encontrado no NetworkManager!");
-        return;
-      }
-      transport.SetRelayServerData(AllocationUtils.ToRelayServerData(joinAllocation, "dtls"));
-      Debug.Log("CLIENTE: Dados do Relay configurados no Unity Transport.");
+      //UnityTransport transport = NetworkManager.Singleton.GetComponent<UnityTransport>();
+      RelayServerData relayServerData = new RelayServerData(allocation);
+      NetworkManager.Singleton.GetComponent<UnityTransport>().SetRelayServerData(relayServerData);
 
       // 4. Juntar-se ao Lobby da Unity Services
       Player player = GetPlayer();
