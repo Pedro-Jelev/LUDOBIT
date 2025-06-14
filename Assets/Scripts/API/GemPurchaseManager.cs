@@ -4,9 +4,20 @@ using System.Collections;
 
 public class GemPurchaseManager : MonoBehaviour
 {
+
+    public static GemPurchaseManager Instance { get; private set; }
+
     [Header("Configurações")]
     [SerializeField] private string apiUrl = "https://ludobit.onrender.com/api/comprar_gemas";
 
+    private void Awake()
+    {
+        // Singleton simples
+        if (Instance == null)
+            Instance = this;
+        else
+            Destroy(gameObject);
+    }
     public void ComprarGemas(int quantidade)
     {
         Debug.Log($"[GemPurchaseManager] Tentando comprar {quantidade} gemas...");

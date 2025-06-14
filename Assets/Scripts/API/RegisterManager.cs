@@ -19,6 +19,10 @@ public class RegisterManager : MonoBehaviour
     [Header("Pop-up de erro")]
     [SerializeField] private PopUp popUp;
 
+
+    [Header("Pop-up de sucesso")]
+    [SerializeField] private PopUp popUpSucesso;
+
     public void RegistrarNovoUsuario()
     {
         string email = emailInput.text.Trim();
@@ -101,16 +105,19 @@ public class RegisterManager : MonoBehaviour
 
                 if (PlayerData.Instance.ID_Jogador > 0)
                 {
-                    SceneManager.LoadScene(sceneToLoad);
+                    popUpSucesso.ShowPopup();
+                    //SceneManager.LoadScene(sceneToLoad);
                 }
                 else
                 {
                     Debug.LogError("[Login] Dados inválidos retornados.");
+                    popUp.ShowPopup();
                 }
             }
             else
             {
                 Debug.LogError("[Login] Erro: " + request.responseCode + " - " + request.error);
+                popUp.ShowPopup();
             }
         }
     }

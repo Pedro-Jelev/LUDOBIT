@@ -5,16 +5,23 @@ using System;
 
 public class PacoteCompraManager : MonoBehaviour
 {
+    public static PacoteCompraManager Instance { get; private set; }
+
     [SerializeField] private string apiUrl = "https://ludobit.onrender.com/api/comprar_pacote";
+
+    [Header("Pop-up de erro")]
+    [SerializeField] private PopUp popUpErro;
 
     public int idPacote;
     public string tipo;
     public int preco;
 
-    // Esta função pode ser usada no botão
-    public void ComprarPacoteMoedasExemplo()
+    private void Awake()
     {
-        ComprarPacote(idPacote, tipo, preco);
+        if (Instance == null)
+            Instance = this;
+        else
+            Destroy(gameObject);
     }
 
     public void ComprarPacote(int idPacote, string formaPagamento, int preco)
@@ -22,6 +29,7 @@ public class PacoteCompraManager : MonoBehaviour
         if (PlayerData.Instance == null || PlayerData.Instance.ID_Jogador <= 0)
         {
             Debug.LogError("Jogador inválido ou não carregado.");
+            if (popUpErro != null) popUpErro.ShowPopup();
             return;
         }
 
@@ -47,7 +55,7 @@ public class PacoteCompraManager : MonoBehaviour
             request.uploadHandler = new UploadHandlerRaw(postData);
             request.downloadHandler = new DownloadHandlerBuffer();
             request.SetRequestHeader("Content-Type", "application/json");
-            request.timeout = 15; // 15 segundos
+            request.timeout = 15;
 
             Debug.Log("[CompraPacote] Enviando dados: " + json);
 
@@ -57,13 +65,11 @@ public class PacoteCompraManager : MonoBehaviour
             {
                 Debug.Log("[CompraPacote] Sucesso: " + request.downloadHandler.text);
 
-                // Atualiza o saldo local
                 if (formaPagamento == "moeda")
                     PlayerData.Instance.Moedas -= preco;
                 else
                     PlayerData.Instance.Gemas -= preco;
 
-                // Atualiza a UI
                 PlayerUI playerUI = FindObjectOfType<PlayerUI>();
                 if (playerUI != null) playerUI.AtualizarUI();
             }
@@ -71,10 +77,11 @@ public class PacoteCompraManager : MonoBehaviour
             {
                 Debug.LogError($"[CompraPacote] Erro: {request.responseCode} - {request.error}");
 
-                if (request.downloadHandler != null)
-                    Debug.LogError($"[CompraPacote] Corpo da resposta: {request.downloadHandler.text}");
-                else
-                    Debug.LogError("[CompraPacote] Nenhuma resposta recebida.");
+                string resposta = request.downloadHandler != null ? request.downloadHandler.text : "Nenhuma resposta.";
+
+                Debug.LogError($"[CompraPacote] Corpo da resposta: {resposta}");
+
+                if (popUpErro != null) popUpErro.ShowPopup();
             }
         }
     }
