@@ -39,7 +39,7 @@ public class LojaManager : MonoBehaviour
     public Text textoDeFeedback;
     public Button botaoComprar;
 
-    private string urlApiCompra = "http://ludobit.onrender.com/api/comprar_pacote"; // Lembre-se de usar seu IP real se necessário
+    private string urlApiCompra = "https://ludobit.onrender.com/api/comprar_pacote"; // Lembre-se de usar seu IP real se necessário
 
     public void IniciarProcessoDeCompra()
     {
