@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
+using TMPro;
 using Unity.Collections;
 using Unity.Netcode;
 using Unity.Services.Authentication;
@@ -14,6 +15,7 @@ public class LobbyManager : NetworkBehaviour
 {
   public static LobbyManager Instance;
   private string lobbyName;
+  [SerializeField] private TextMeshProUGUI lobbyCode;
   private bool isServicesInitialized = false;
 
   public const string KEY_PLAYER_NAME = "PlayerName";
@@ -46,13 +48,20 @@ public class LobbyManager : NetworkBehaviour
   }
   private void Awake()
   {
+    if (Instance != null && Instance != this)
+    {
+      Destroy(gameObject);
+      return;
+    }
     Instance = this;
+
+    DontDestroyOnLoad(gameObject);
   }
 
   private void Update()
   {
     if (!isServicesInitialized) return;
-    // HandleRefreshLobbyList();
+    HandleRefreshLobbyList();
     HandleLobbyHeartbeat();
     HandleLobbyPolling();
   }
@@ -131,9 +140,6 @@ public class LobbyManager : NetworkBehaviour
 
   public bool IsLobbyHost()
   {
-    Debug.Log(GetJoinedLobby());
-    Debug.Log(PlayerData.Instance.Lobby_Authentication);
-    Debug.Log(joinedLobby != null);
     return joinedLobby != null && joinedLobby.HostId == PlayerData.Instance.Lobby_Authentication;
   }
 
@@ -165,12 +171,20 @@ public class LobbyManager : NetworkBehaviour
     int maxPlayers = 4;
     bool isPrivate = false;
     Player player = GetPlayer();
+
     CreateLobbyOptions options = new CreateLobbyOptions
     {
       Player = player,
       IsPrivate = isPrivate,
+      IsLocked = false
     };
     Lobby lobby = await LobbyService.Instance.CreateLobbyAsync(PlayerData.Instance.NomeUsuario, maxPlayers, options);
+
+
+    // --- VERIFICAÇÃO PÓS-CRIAÇÃO ---
+    Debug.Log($"Lobby criado! HostId retornado pelo serviço: {lobby.HostId}. Meu PlayerId continua sendo: {AuthenticationService.Instance.PlayerId}");
+
+
     joinedLobby = lobby;
     OnJoinedLobby?.Invoke(this, new LobbyEventArgs { lobby = joinedLobby });
 
@@ -180,6 +194,7 @@ public class LobbyManager : NetworkBehaviour
 
   public async void RefreshLobbyList()
   {
+    Debug.Log("--- PASSO 1: RefreshLobbyList() FOI CHAMADO. ---");
     try
     {
       QueryLobbiesOptions options = new QueryLobbiesOptions();
@@ -189,6 +204,8 @@ public class LobbyManager : NetworkBehaviour
       options.Order = new List<QueryOrder>
       {new QueryOrder(asc: false, field: QueryOrder.FieldOptions.Created)};
       QueryResponse lobbyListQueryResponse = await LobbyService.Instance.QueryLobbiesAsync();
+      Debug.Log($"--- PASSO 2: Query retornou {lobbyListQueryResponse.Results.Count} lobbies. ---");
+      Debug.Log("--- PASSO 3: Disparando o evento OnLobbyListChanged. ---");
       OnLobbyListChanged?.Invoke(this, new OnLobbyListChangedEventArgs { lobbyList = lobbyListQueryResponse.Results });
     }
     catch (LobbyServiceException e)
@@ -197,10 +214,11 @@ public class LobbyManager : NetworkBehaviour
     }
   }
 
-  public async void JoinLobbyByCode(string lobbyCode)
+  public async void JoinLobbyByCode()
   {
+    Debug.Log(lobbyCode.text);
     Player player = GetPlayer();
-    Lobby lobby = await LobbyService.Instance.JoinLobbyByCodeAsync(lobbyCode, new JoinLobbyByCodeOptions { Player = player });
+    Lobby lobby = await LobbyService.Instance.JoinLobbyByCodeAsync(lobbyCode.text, new JoinLobbyByCodeOptions { Player = player });
     joinedLobby = lobby;
     OnJoinedLobby?.Invoke(this, new LobbyEventArgs { lobby = joinedLobby });
     PrintPlayers();
@@ -211,7 +229,7 @@ public class LobbyManager : NetworkBehaviour
     Player player = GetPlayer();
     joinedLobby = await LobbyService.Instance.JoinLobbyByIdAsync(lobby.Id, new JoinLobbyByIdOptions
     {
-      Player = player
+      Player = player,
     });
   }
 
@@ -227,41 +245,32 @@ public class LobbyManager : NetworkBehaviour
     }
   }
 
-  public void StartGame()
+  public async void StartGame()
   {
-    Debug.Log(IsLobbyHost());
-    if (!IsLobbyHost()) return;
+    // 1. Apenas o Host pode iniciar o jogo
+    if (!IsLobbyHost())
+    {
+      Debug.LogWarning("Tentativa de iniciar o jogo por um não-host.");
+      return;
+    }
 
     try
     {
-      // PASSO 1: Preencher os dados dos jogadores
-      foreach (var player in joinedLobby.Players)
+      Debug.Log("Iniciando o jogo...");
+
+      // 2. Trancar o lobby para impedir novos jogadores
+      joinedLobby = await LobbyService.Instance.UpdateLobbyAsync(joinedLobby.Id, new UpdateLobbyOptions
       {
-        // Encontra o NetworkClient correspondente ao PlayerId do Lobby
-        foreach (var client in NetworkManager.Singleton.ConnectedClientsList)
-        {
-          if (client.PlayerObject.IsOwner && client.PlayerObject.GetComponent<PlayerData>() != null)
-          {
-            var playerData = client.PlayerObject.GetComponent<PlayerData>();
+        IsLocked = true
+      });
 
-            // Pega os dados do Lobby e os atribui à NetworkVariable
-            if (player.Id == client.ClientId.ToString())
-            {
-              string nameFromLobby = player.Data[KEY_PLAYER_NAME].Value;
-              playerData.NomeUsuario = nameFromLobby;
-              Debug.Log($"Dados definidos para {nameFromLobby}");
-            }
-          }
-        }
-      }
-
-      // PASSO 2: Carregar a cena
-      string gameSceneName = "SuaCenaDeJogo";
-      NetworkManager.Singleton.SceneManager.LoadScene(gameSceneName, UnityEngine.SceneManagement.LoadSceneMode.Single);
+      // 3. Carregar a cena do jogo para todos os clientes
+      //    Substitua "SuaCenaDeJogo" pelo nome real da sua cena.
+      NetworkManager.Singleton.SceneManager.LoadScene("Sala", UnityEngine.SceneManagement.LoadSceneMode.Single);
     }
-    catch (System.Exception e)
+    catch (LobbyServiceException e)
     {
-      Debug.LogError($"Falha ao iniciar o jogo: {e.Message}");
+      Debug.LogError($"Erro ao iniciar o jogo: {e}");
     }
   }
 

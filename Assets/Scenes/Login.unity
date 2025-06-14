@@ -663,9 +663,9 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 960311469}
-        m_TargetAssemblyTypeName: LoginManager, Assembly-CSharp
-        m_MethodName: AttemptLogin
+      - m_Target: {fileID: 459250829}
+        m_TargetAssemblyTypeName: LevelManager, Assembly-CSharp
+        m_MethodName: changeScene
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}

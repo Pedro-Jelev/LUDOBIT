@@ -70,6 +70,7 @@
     <Compile Include="Assets/Scripts/Multiplayer/PersistentObject.cs" />
     <Compile Include="Assets/Scripts/Multiplayer/PlayerSpawner.cs" />
     <Compile Include="Assets/Scripts/Multiplayer/LobbyManager.cs" />
+    <Compile Include="Assets/Scripts/Multiplayer/LobbyListItemUI.cs" />
     <Compile Include="Assets/Scripts/Board/TileManager.cs" />
     <Compile Include="Assets/Scripts/Multiplayer/LobbyListView.cs" />
     <Compile Include="Assets/Scripts/Players/PlayerController.cs" />
@@ -85,6 +86,7 @@
     <Compile Include="Assets/Scripts/Multiplayer/SalaManager.cs" />
     <Compile Include="Assets/Scripts/Board/QuadrantHighlighter.cs" />
     <Compile Include="Assets/Scripts/Core/DiceController.cs" />
+    <Compile Include="Assets/Scripts/Multiplayer/LobbyListUI.cs" />
     <Compile Include="Assets/Scripts/UI/BonusBackground.cs" />
     <Compile Include="Assets/Scripts/UI/SceneValidator.cs" />
     <Compile Include="Assets/Scripts/UI/PopOut.cs" />
