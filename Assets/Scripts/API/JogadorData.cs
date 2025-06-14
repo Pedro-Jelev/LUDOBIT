@@ -61,27 +61,6 @@ public class PlayerData : MonoBehaviour
 
       Debug.Log($"Dados carregados - ID: {ID_Jogador}, Nome: {NomeUsuario}, Moedas: {Moedas}");
     }
-<<<<<<< HEAD
-
-    public void AtualizarSaldo(string tipoMoeda, int novoSaldo)
-    {
-        if (tipoMoeda.Equals("moeda", StringComparison.OrdinalIgnoreCase))
-        {
-            this.Moedas = novoSaldo;
-            Debug.Log($"Saldo de Moedas atualizado para: {this.Moedas}");
-        }
-        else if (tipoMoeda.Equals("gema", StringComparison.OrdinalIgnoreCase))
-        {
-            this.Gemas = novoSaldo;
-            Debug.Log($"Saldo de Gemas atualizado para: {this.Gemas}");
-        }
-        else
-        {
-            Debug.LogWarning($"Tentativa de atualizar um tipo de moeda desconhecido: {tipoMoeda}");
-        }
-
-    }
-=======
     catch (Exception e)
     {
       Debug.LogError("Erro ao carregar dados: " + e.Message);
@@ -98,5 +77,23 @@ public class PlayerData : MonoBehaviour
       return DateTime.MinValue;
     }
   }
->>>>>>> c56e121 (Recriado cena 'ProcurarSala' e atualizado pacotes)
+
+  public void AtualizarSaldo(string tipoMoeda, int novoSaldo)
+  {
+    if (tipoMoeda.Equals("moeda", StringComparison.OrdinalIgnoreCase))
+    {
+      this.Moedas = novoSaldo;
+      Debug.Log($"Saldo de Moedas atualizado para: {this.Moedas}");
+    }
+    else if (tipoMoeda.Equals("gema", StringComparison.OrdinalIgnoreCase))
+    {
+      this.Gemas = novoSaldo;
+      Debug.Log($"Saldo de Gemas atualizado para: {this.Gemas}");
+    }
+    else
+    {
+      Debug.LogWarning($"Tentativa de atualizar um tipo de moeda desconhecido: {tipoMoeda}");
+    }
+
+  }
 }
