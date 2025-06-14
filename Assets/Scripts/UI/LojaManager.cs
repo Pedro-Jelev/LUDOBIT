@@ -1,0 +1,123 @@
+using UnityEngine;
+using UnityEngine.UI;
+using UnityEngine.Networking;
+using System.Collections;
+using System.Collections.Generic;
+
+public class LojaManager : MonoBehaviour
+{
+    public string apiUrl = "https://ludobit.onrender.com/api/loja/";
+    public int idJogador = 2;
+    public GameObject prefabItemLoja;
+    public Transform containerPanel;  // Arraste aqui seu "Panel" da Hierarchy
+
+    void Start()
+    {
+
+        // LISTAGEM MANUAL INICIO
+        
+        List<Pacote> listaTeste = new List<Pacote>
+    {
+        new Pacote { ID_Pacote = 19, NomePacote = "StarWars", ValorMoedas = 0, ValorGemas = 1000, EhGratis = false },
+        new Pacote { ID_Pacote = 20, NomePacote = "HarryPotter", ValorMoedas = 0, ValorGemas = 600, EhGratis = false },
+        new Pacote { ID_Pacote = 21, NomePacote = "Jungle", ValorMoedas = 250, ValorGemas = 0, EhGratis = true },
+    };
+
+        foreach (Pacote pacote in listaTeste)
+        {
+            CriarItemLoja(pacote);
+        }
+        // FIM LISTAGEM MANUAL
+        
+
+        // CHAMADA NA API
+        //StartCoroutine(CarregarLoja());
+
+        // CHAMADA MANUAL
+        //TesteInstanciarVariosItens();
+    }
+    void TesteInstanciarVariosItens()
+    {
+        for (int i = 0; i < 3; i++)
+        {
+            GameObject novoItem = Instantiate(prefabItemLoja, containerPanel);
+
+            // Só pra diferenciar visualmente cada item:
+            Image img = novoItem.transform.Find("ImgPacote").GetComponent<Image>();
+            img.color = new Color(Random.value, Random.value, Random.value);
+        }
+    }
+
+    IEnumerator CarregarLoja()
+    {
+        UnityWebRequest request = UnityWebRequest.Get(apiUrl + idJogador);
+        yield return request.SendWebRequest();
+
+        if (request.result != UnityWebRequest.Result.Success)
+        {
+            Debug.LogError("Erro ao carregar loja: " + request.error);
+            yield break;
+        }
+
+        string json = "{\"pacotes_disponiveis\":" + request.downloadHandler.text + "}";
+
+        PacotesResponse response = JsonUtility.FromJson<PacotesResponse>(json);
+
+        foreach (Pacote pacote in response.pacotes_disponiveis)
+        {
+            CriarItemLoja(pacote);
+        }
+    }
+
+    void CriarItemLoja(Pacote pacote)
+    {
+        string nomeSkin = ObterNomeSkin(pacote.ID_Pacote);
+        string caminho = $"Skins/{nomeSkin}/Thumbnail/Thumbnail";
+        Sprite sprite = Resources.Load<Sprite>(caminho);
+
+        if (sprite == null)
+        {
+            Debug.LogWarning($"Sprite não encontrado para: {nomeSkin}");
+            return;
+        }
+
+        GameObject novoItem = Instantiate(prefabItemLoja, containerPanel);
+        novoItem.transform.Find("ImgPacote").GetComponent<Image>().sprite = sprite;
+
+        // --- NOVA PARTE: Definindo o preço e o ícone ---
+        Text precoTxt = novoItem.transform.Find("PrecoTxt").GetComponent<Text>();
+        GameObject moedaIcon = novoItem.transform.Find("MoedaIcon").gameObject;
+        GameObject gemaIcon = novoItem.transform.Find("GemaIcon").gameObject;
+
+        if (pacote.EhGratis)
+        {
+            precoTxt.text = pacote.ValorMoedas.ToString();
+            moedaIcon.SetActive(true);
+            gemaIcon.SetActive(false);
+        }
+        else
+        {
+            precoTxt.text = pacote.ValorGemas.ToString();
+            moedaIcon.SetActive(false);
+            gemaIcon.SetActive(true);
+        }
+
+    }
+
+    string ObterNomeSkin(int idPacote)
+    {
+        switch (idPacote)
+        {
+            case 19: return "StarWars";
+            case 20: return "HarryPotter";
+            case 21: return "Jungle";
+            default: return "Standard";
+        }
+    }
+
+    [System.Serializable]
+    public class PacotesResponse
+    {
+        public List<Pacote> pacotes_disponiveis;
+    }
+}

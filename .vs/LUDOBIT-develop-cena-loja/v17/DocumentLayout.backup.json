@@ -1,0 +1,86 @@
+{
+  "Version": 1,
+  "WorkspaceRootPath": "C:\\Users\\Gustavo\\Downloads\\konraplug\\ludo\\LUDOBIT-develop-cena-loja\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{436B6BFF-9E1F-366E-23E0-18AD2AAD627F}|Assembly-CSharp.csproj|c:\\users\\gustavo\\downloads\\konraplug\\ludo\\ludobit-develop-cena-loja\\assets\\scripts\\ui\\lojamanager.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{436B6BFF-9E1F-366E-23E0-18AD2AAD627F}|Assembly-CSharp.csproj|solutionrelative:assets\\scripts\\ui\\lojamanager.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{436B6BFF-9E1F-366E-23E0-18AD2AAD627F}|Assembly-CSharp.csproj|C:\\Users\\Gustavo\\Downloads\\konraplug\\ludo\\LUDOBIT-develop-cena-loja\\assets\\scripts\\ui\\pacote.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{436B6BFF-9E1F-366E-23E0-18AD2AAD627F}|Assembly-CSharp.csproj|solutionrelative:assets\\scripts\\ui\\pacote.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{436B6BFF-9E1F-366E-23E0-18AD2AAD627F}|Assembly-CSharp.csproj|C:\\Users\\Gustavo\\Downloads\\konraplug\\ludo\\LUDOBIT-develop-cena-loja\\assets\\scripts\\ui\\scenevalidator.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{436B6BFF-9E1F-366E-23E0-18AD2AAD627F}|Assembly-CSharp.csproj|solutionrelative:assets\\scripts\\ui\\scenevalidator.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{436B6BFF-9E1F-366E-23E0-18AD2AAD627F}|Assembly-CSharp.csproj|C:\\Users\\Gustavo\\Downloads\\konraplug\\ludo\\LUDOBIT-develop-cena-loja\\assets\\scripts\\backoffice\\playerdata.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{436B6BFF-9E1F-366E-23E0-18AD2AAD627F}|Assembly-CSharp.csproj|solutionrelative:assets\\scripts\\backoffice\\playerdata.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    }
+  ],
+  "DocumentGroupContainers": [
+    {
+      "Orientation": 0,
+      "VerticalTabListWidth": 256,
+      "DocumentGroups": [
+        {
+          "DockedWidth": 200,
+          "SelectedChildIndex": 0,
+          "Children": [
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "LojaManager.cs",
+              "DocumentMoniker": "C:\\Users\\Gustavo\\Downloads\\konraplug\\ludo\\LUDOBIT-develop-cena-loja\\Assets\\Scripts\\UI\\LojaManager.cs",
+              "RelativeDocumentMoniker": "Assets\\Scripts\\UI\\LojaManager.cs",
+              "ToolTip": "C:\\Users\\Gustavo\\Downloads\\konraplug\\ludo\\LUDOBIT-develop-cena-loja\\Assets\\Scripts\\UI\\LojaManager.cs",
+              "RelativeToolTip": "Assets\\Scripts\\UI\\LojaManager.cs",
+              "ViewState": "AgIAAAsAAAAAAAAAAAAQwCEAAABKAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-06-13T22:41:13.785Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "Pacote.cs",
+              "DocumentMoniker": "C:\\Users\\Gustavo\\Downloads\\konraplug\\ludo\\LUDOBIT-develop-cena-loja\\Assets\\Scripts\\UI\\Pacote.cs",
+              "RelativeDocumentMoniker": "Assets\\Scripts\\UI\\Pacote.cs",
+              "ToolTip": "C:\\Users\\Gustavo\\Downloads\\konraplug\\ludo\\LUDOBIT-develop-cena-loja\\Assets\\Scripts\\UI\\Pacote.cs",
+              "RelativeToolTip": "Assets\\Scripts\\UI\\Pacote.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAgAAAAZAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-06-13T22:39:14.51Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "SceneValidator.cs",
+              "DocumentMoniker": "C:\\Users\\Gustavo\\Downloads\\konraplug\\ludo\\LUDOBIT-develop-cena-loja\\Assets\\Scripts\\UI\\SceneValidator.cs",
+              "RelativeDocumentMoniker": "Assets\\Scripts\\UI\\SceneValidator.cs",
+              "ToolTip": "C:\\Users\\Gustavo\\Downloads\\konraplug\\ludo\\LUDOBIT-develop-cena-loja\\Assets\\Scripts\\UI\\SceneValidator.cs",
+              "RelativeToolTip": "Assets\\Scripts\\UI\\SceneValidator.cs",
+              "ViewState": "AgIAAAMAAAAAAAAAAAAQwBYAAABUAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-06-13T22:21:54.695Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 3,
+              "Title": "PlayerData.cs",
+              "DocumentMoniker": "C:\\Users\\Gustavo\\Downloads\\konraplug\\ludo\\LUDOBIT-develop-cena-loja\\Assets\\Scripts\\BackOffice\\PlayerData.cs",
+              "RelativeDocumentMoniker": "Assets\\Scripts\\BackOffice\\PlayerData.cs",
+              "ToolTip": "C:\\Users\\Gustavo\\Downloads\\konraplug\\ludo\\LUDOBIT-develop-cena-loja\\Assets\\Scripts\\BackOffice\\PlayerData.cs",
+              "RelativeToolTip": "Assets\\Scripts\\BackOffice\\PlayerData.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-06-13T22:12:37.828Z"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
