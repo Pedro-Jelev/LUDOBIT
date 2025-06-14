@@ -4,7 +4,7 @@ using UnityEngine.Networking;
 using System.Collections;
 using System.Collections.Generic;
 
-public class LojaManager : MonoBehaviour
+public class ListaManager : MonoBehaviour
 {
     public string apiUrl = "https://ludobit.onrender.com/api/loja/";
     public int idJogador = 2;

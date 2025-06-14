@@ -10,7 +10,7 @@
     <ProductVersion>10.0.20506</ProductVersion>
     <SchemaVersion>2.0</SchemaVersion>
     <RootNamespace></RootNamespace>
-    <ProjectGuid>{436B6BFF-9E1F-366E-23E0-18AD2AAD627F}</ProjectGuid>
+    <ProjectGuid>{8EEC0D80-4B08-7AF6-913C-0155937E6543}</ProjectGuid>
     <OutputType>Library</OutputType>
     <AppDesignerFolder>Properties</AppDesignerFolder>
     <AssemblyName>Assembly-CSharp</AssemblyName>
@@ -56,7 +56,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Analyzer Include="C:\Program Files\Microsoft Visual Studio\2022\Community\Common7\IDE\Extensions\Microsoft\Visual Studio Tools for Unity\Analyzers\Microsoft.Unity.Analyzers.dll" />
-    <Analyzer Include="C:\Users\Gustavo\Downloads\konraplug\ludo\LUDOBIT-develop-cena-loja\Library\PackageCache\com.unity.transport@c6e877f31661\Analyzers\Unity.Transport.Analyzers.dll" />
+    <Analyzer Include="C:\Users\Gustavo\Documents\GitHub\LUDOBIT\Library\PackageCache\com.unity.transport@c6e877f31661\Analyzers\Unity.Transport.Analyzers.dll" />
     <Analyzer Include="C:\Program Files\Unity\Hub\Editor\6000.0.43f1\Editor\Data\Tools\Unity.SourceGenerators\Unity.SourceGenerators.dll" />
     <Analyzer Include="C:\Program Files\Unity\Hub\Editor\6000.0.43f1\Editor\Data\Tools\Unity.SourceGenerators\Unity.Properties.SourceGenerator.dll" />
     <Analyzer Include="C:\Program Files\Unity\Hub\Editor\6000.0.43f1\Editor\Data\Tools\Unity.SourceGenerators\Unity.UIToolkit.SourceGenerator.dll" />
@@ -66,6 +66,7 @@
     <Compile Include="Assets\Scripts\Multiplayer\PlayerSpawner.cs" />
     <Compile Include="Assets\Scripts\Multiplayer\LobbyManager.cs" />
     <Compile Include="Assets\Scripts\Board\TileManager.cs" />
+    <Compile Include="Assets\Scripts\BackOffice\ComprarLoja.cs" />
     <Compile Include="Assets\Scripts\Multiplayer\LobbyListView.cs" />
     <Compile Include="Assets\Scripts\Players\PlayerController.cs" />
     <Compile Include="Assets\Scripts\Multiplayer\RelayManager.cs" />
