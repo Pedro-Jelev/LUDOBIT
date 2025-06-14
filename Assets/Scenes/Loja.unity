@@ -1096,12 +1096,12 @@ MonoBehaviour:
   m_GameObject: {fileID: 1744157837}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ee243c83a7ee22540b78f617ff9a7f08, type: 3}
+  m_Script: {fileID: 11500000, guid: f682f0e99e9c7e541990f915f690cc91, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  idPacoteParaComprar: 17
+  idPacoteParaComprar: 1
   formaDePagamento: moeda
-  precoDoPacote: 5
+  precoDoPacote: 100
   textoDeFeedback: {fileID: 338313059}
   botaoComprar: {fileID: 982383558}
 --- !u!1 &1875576060
