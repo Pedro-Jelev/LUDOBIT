@@ -15,7 +15,7 @@ public class LojaManager : MonoBehaviour
     {
 
         // LISTAGEM MANUAL INICIO
-        
+        /*
         List<Pacote> listaTeste = new List<Pacote>
     {
         new Pacote { ID_Pacote = 19, NomePacote = "StarWars", ValorMoedas = 0, ValorGemas = 1000, EhGratis = false },
@@ -28,10 +28,10 @@ public class LojaManager : MonoBehaviour
             CriarItemLoja(pacote);
         }
         // FIM LISTAGEM MANUAL
-        
+        */
 
         // CHAMADA NA API
-        //StartCoroutine(CarregarLoja());
+        StartCoroutine(CarregarLoja());
 
         // CHAMADA MANUAL
         //TesteInstanciarVariosItens();
@@ -59,14 +59,14 @@ public class LojaManager : MonoBehaviour
             yield break;
         }
 
-        string json = "{\"pacotes_disponiveis\":" + request.downloadHandler.text + "}";
 
-        PacotesResponse response = JsonUtility.FromJson<PacotesResponse>(json);
+        // desserializa diretamente o objeto enviado pela API
+        PacotesResponse data = JsonUtility.FromJson<PacotesResponse>(request.downloadHandler.text);
 
-        foreach (Pacote pacote in response.pacotes_disponiveis)
-        {
+
+
+        foreach (Pacote pacote in data.pacotes_disponiveis)
             CriarItemLoja(pacote);
-        }
     }
 
     void CriarItemLoja(Pacote pacote)
@@ -89,19 +89,24 @@ public class LojaManager : MonoBehaviour
         GameObject moedaIcon = novoItem.transform.Find("MoedaIcon").gameObject;
         GameObject gemaIcon = novoItem.transform.Find("GemaIcon").gameObject;
 
-        if (pacote.EhGratis)
+        if (pacote.ValorMoedas > 0)
         {
             precoTxt.text = pacote.ValorMoedas.ToString();
             moedaIcon.SetActive(true);
             gemaIcon.SetActive(false);
         }
-        else
+        else if (pacote.ValorGemas > 0)
         {
             precoTxt.text = pacote.ValorGemas.ToString();
             moedaIcon.SetActive(false);
             gemaIcon.SetActive(true);
         }
-
+        else
+        {
+            precoTxt.text = "";
+            moedaIcon.SetActive(false);
+            gemaIcon.SetActive(false);
+        }
     }
 
     string ObterNomeSkin(int idPacote)
@@ -118,6 +123,8 @@ public class LojaManager : MonoBehaviour
     [System.Serializable]
     public class PacotesResponse
     {
+        public int ID_Jogador;
+        public int total_disponiveis;
         public List<Pacote> pacotes_disponiveis;
     }
 }
