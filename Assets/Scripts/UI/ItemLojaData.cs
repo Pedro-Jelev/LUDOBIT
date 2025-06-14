@@ -22,15 +22,18 @@ public class ItemLojaUI : MonoBehaviour
     // Referência privada para o LojaManager, preenchida automaticamente.
     private LojaManager lojaManager;
 
-    [System.Obsolete]
     void Start()
     {
-        // Encontra o LojaManager na cena para não precisar fazer isso a cada clique.
-        lojaManager = FindObjectOfType<LojaManager>();
         if (lojaManager == null)
         {
             Debug.LogError("CRÍTICO: Nenhum LojaManager encontrado na cena! As compras não funcionarão.");
         }
+    }
+
+    void Awake()
+    {
+        // Encontra o LojaManager na cena para não precisar fazer isso a cada clique.
+        lojaManager = FindObjectOfType<LojaManager>();
     }
 
     /// <summary>
