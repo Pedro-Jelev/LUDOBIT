@@ -246,7 +246,7 @@ public class LobbyManager : NetworkBehaviour
     }
   }
 
-  private async void RefreshLobbyList()
+  public async void RefreshLobbyList()
   {
     try
     {
