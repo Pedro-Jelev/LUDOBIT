@@ -10,6 +10,9 @@ using Unity.Services.Core;
 using Unity.Services.Lobbies;
 using Unity.Services.Lobbies.Models;
 using UnityEngine;
+using Unity.Services.Relay;
+using Unity.Services.Relay.Models;
+using Unity.Netcode.Transports.UTP;
 
 public class LobbyManager : NetworkBehaviour
 {
@@ -19,6 +22,7 @@ public class LobbyManager : NetworkBehaviour
   private bool isServicesInitialized = false;
 
   public const string KEY_PLAYER_NAME = "PlayerName";
+  public const string KEY_RELAY_CODE = "RelayJoinCode";
   public event EventHandler OnLeftLobby;
   public event EventHandler<LobbyEventArgs> OnJoinedLobby;
   public event EventHandler<LobbyEventArgs> OnJoinedLobbyUpdate;
@@ -170,26 +174,36 @@ public class LobbyManager : NetworkBehaviour
   {
     int maxPlayers = 4;
     bool isPrivate = false;
+
+
+    Allocation allocation = await RelayService.Instance.CreateAllocationAsync(4);
+    NetworkManager.Singleton.GetComponent<UnityTransport>().SetRelayServerData(AllocationUtils.ToRelayServerData(allocation, "dtls"));
+    var joinCode = await RelayService.Instance.GetJoinCodeAsync(allocation.AllocationId);
+
+    Debug.Log($"Código de Relay gerado: {joinCode}");
+
+
+    // 3. Iniciar o NetworkManager como Host
+    NetworkManager.Singleton.StartHost();
+
     Player player = GetPlayer();
 
     CreateLobbyOptions options = new CreateLobbyOptions
     {
       Player = player,
       IsPrivate = isPrivate,
-      IsLocked = false
+      IsLocked = false,
+      Data = new Dictionary<string, DataObject>
+      {
+        // Adiciona o código do Relay para que os clientes possam encontrá-lo
+        { KEY_RELAY_CODE, new DataObject(DataObject.VisibilityOptions.Member, joinCode) }
+      }
     };
     Lobby lobby = await LobbyService.Instance.CreateLobbyAsync(PlayerData.Instance.NomeUsuario, maxPlayers, options);
 
-
-    // --- VERIFICAÇÃO PÓS-CRIAÇÃO ---
-    Debug.Log($"Lobby criado! HostId retornado pelo serviço: {lobby.HostId}. Meu PlayerId continua sendo: {AuthenticationService.Instance.PlayerId}");
-
-
     joinedLobby = lobby;
-    OnJoinedLobby?.Invoke(this, new LobbyEventArgs { lobby = joinedLobby });
-
-    Debug.Log(joinedLobby.LobbyCode);
-    PrintPlayers();
+    heartbeatTimer = 15f;
+    Debug.Log($"Lobby criado com o código: {joinedLobby.LobbyCode} e Relay: {joinCode}");
   }
 
   public async void RefreshLobbyList()
@@ -226,11 +240,25 @@ public class LobbyManager : NetworkBehaviour
 
   public async void JoinLobby(Lobby lobby)
   {
+    // 1. Obter o código do Relay a partir dos dados do Lobby
+    string relayJoinCode = lobby.Data[KEY_RELAY_CODE].Value;
+
+    Debug.Log($"Entrando no lobby com código Relay: {relayJoinCode}");
+
+    // 2. Juntar-se à alocação do Relay com o código
+    JoinAllocation joinAllocation = await RelayService.Instance.JoinAllocationAsync(relayJoinCode);
+
+    // 3. Configurar o Unity Transport para usar os dados do Relay
+    NetworkManager.Singleton.GetComponent<UnityTransport>().SetRelayServerData(AllocationUtils.ToRelayServerData(joinAllocation, "dtls"));
+    // 4. Juntar-se ao Lobby da Unity Services
     Player player = GetPlayer();
     joinedLobby = await LobbyService.Instance.JoinLobbyByIdAsync(lobby.Id, new JoinLobbyByIdOptions
     {
       Player = player,
     });
+
+    NetworkManager.Singleton.StartClient();
+
   }
 
   private async void LeaveLobby()
