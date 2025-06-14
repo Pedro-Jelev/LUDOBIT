@@ -21,6 +21,7 @@ public class LobbyManager : NetworkBehaviour
   private string lobbyName;
   [SerializeField] private TextMeshProUGUI lobbyCode;
   private bool isServicesInitialized = false;
+  private LobbyManager lobbyManager;
 
   public const string KEY_PLAYER_NAME = "PlayerName";
   public const string KEY_RELAY_CODE = "RelayJoinCode";
@@ -85,6 +86,8 @@ public class LobbyManager : NetworkBehaviour
     Instance = this;
 
     DontDestroyOnLoad(gameObject);
+    // FindFirstObjectByType é a versão atual, não obsoleta
+    lobbyManager = FindObjectOfType<LobbyManager>();
   }
 
   private void Update()
@@ -243,7 +246,7 @@ public class LobbyManager : NetworkBehaviour
     }
   }
 
-  public async void RefreshLobbyList()
+  private async void RefreshLobbyList()
   {
     try
     {
@@ -330,7 +333,7 @@ public class LobbyManager : NetworkBehaviour
 
   }
 
-  private async void LeaveLobby()
+  public async void LeaveLobby()
   {
     {
       if (joinedLobby == null) return;
@@ -405,6 +408,19 @@ public class LobbyManager : NetworkBehaviour
       Debug.LogError($"Erro ao iniciar o jogo: {e}");
     }
   }
+
+  /* public void OnBotaoComprarClick()
+  {
+    if (lobbyManager != null)
+    {
+      // Pede ao LojaManager para iniciar a compra, passando este próprio item como referência.
+      lobbyManager.JoinLobby()
+    }
+    else
+    {
+      Debug.LogError("Não foi possível realizar a compra pois o LojaManager não foi encontrado.");
+    }
+  } */
 
   private void PrintPlayers()
   {
