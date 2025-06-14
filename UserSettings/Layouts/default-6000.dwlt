@@ -43,8 +43,8 @@ MonoBehaviour:
     y: 0
     width: 399
     height: 749
-  m_MinSize: {x: 275, y: 50}
-  m_MaxSize: {x: 4000, y: 4000}
+  m_MinSize: {x: 276, y: 76}
+  m_MaxSize: {x: 4001, y: 4026}
   m_ActualView: {fileID: 14}
   m_Panes:
   - {fileID: 14}
@@ -382,7 +382,7 @@ MonoBehaviour:
     scrollPos: {x: 0, y: 92}
     m_SelectedIDs: 4ef80000
     m_LastClickedID: 63566
-    m_ExpandedIDs: 0000000064ef000038f2000000ca9a3b
+    m_ExpandedIDs: 0000000060e90000
     m_RenameOverlay:
       m_UserAcceptedRename: 0
       m_Name: 
@@ -411,7 +411,7 @@ MonoBehaviour:
     scrollPos: {x: 0, y: 0}
     m_SelectedIDs: 
     m_LastClickedID: 0
-    m_ExpandedIDs: 0000000064ef0000
+    m_ExpandedIDs: 0000000060e90000
     m_RenameOverlay:
       m_UserAcceptedRename: 0
       m_Name: 
@@ -490,8 +490,8 @@ MonoBehaviour:
     m_TextWithWhitespace: "Inspector\u200B"
   m_Pos:
     serializedVersion: 2
-    x: 1201
-    y: 131
+    x: 1202
+    y: 24
     width: 398
     height: 723
   m_SerializedDataModeController:
@@ -540,7 +540,7 @@ MonoBehaviour:
   m_Pos:
     serializedVersion: 2
     x: 0
-    y: 131
+    y: 24
     width: 278
     height: 497
   m_SerializedDataModeController:
@@ -557,8 +557,8 @@ MonoBehaviour:
   m_SceneHierarchy:
     m_TreeViewState:
       scrollPos: {x: 0, y: 0}
-      m_SelectedIDs: 2cf80000
-      m_LastClickedID: 63532
+      m_SelectedIDs: 
+      m_LastClickedID: 0
       m_ExpandedIDs: 56dfffff42e3ffff8ee3ffff98e4ffff76e7fffffee7ffff92e8ffff8cebffffb6f6ffffbef6ffffdcf6ffff02fbfffff4ffffff4af300005af30000daf30000c8f50000d8f500006af60000
       m_RenameOverlay:
         m_UserAcceptedRename: 0
@@ -605,8 +605,8 @@ MonoBehaviour:
     m_TextWithWhitespace: "Scene\u200B"
   m_Pos:
     serializedVersion: 2
-    x: 279
-    y: 131
+    x: 280
+    y: 24
     width: 920
     height: 497
   m_SerializedDataModeController:
@@ -1388,7 +1388,7 @@ MonoBehaviour:
   m_Pos:
     serializedVersion: 2
     x: 0
-    y: 654
+    y: 547
     width: 1200
     height: 200
   m_SerializedDataModeController:

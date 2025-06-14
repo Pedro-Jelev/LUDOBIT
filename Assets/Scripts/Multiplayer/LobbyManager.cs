@@ -80,11 +80,11 @@ public class LobbyManager : NetworkBehaviour
   private void Awake()
   {
     NetworkManager.Singleton.OnClientConnectedCallback += OnClientConnected;
-    if (Instance != null && Instance != this)
-    {
-      Destroy(gameObject);
-      return;
-    }
+    /*     if (Instance != null && Instance != this)
+        {
+          Destroy(gameObject);
+          return;
+        } */
     Instance = this;
 
     DontDestroyOnLoad(gameObject);
@@ -213,13 +213,15 @@ public class LobbyManager : NetworkBehaviour
 
       // Configurar RelayServerData
       RelayServerData relayServerData = new RelayServerData(
-          host: allocation.RelayServer.IpV4,
-          port: (ushort)allocation.RelayServer.Port,
-          allocationId: allocation.AllocationIdBytes,
-          connectionData: allocation.ConnectionData,
-          key: allocation.Key,
-          isSecure: true
-      );
+            host: allocation.RelayServer.IpV4,
+            port: (ushort)allocation.RelayServer.Port,
+            allocationId: allocation.AllocationIdBytes,
+            connectionData: allocation.ConnectionData,
+            hostConnectionData: allocation.ConnectionData,
+            key: allocation.Key,
+            isSecure: true,
+            isWebSocket: false
+        );
 
       // Configurar o transporte
       NetworkManager.Singleton.GetComponent<UnityTransport>().SetRelayServerData(relayServerData);
@@ -304,7 +306,16 @@ public class LobbyManager : NetworkBehaviour
       // 3. Configurar o Unity Transport para usar os dados do Relay
       // NetworkManager.Singleton.GetComponent<UnityTransport>().SetRelayServerData(AllocationUtils.ToRelayServerData(joinAllocation, "dtls"));
       //UnityTransport transport = NetworkManager.Singleton.GetComponent<UnityTransport>();
-      RelayServerData relayServerData = new RelayServerData(allocation);
+      RelayServerData relayServerData = new RelayServerData(
+            host: joinAllocation.RelayServer.IpV4,
+            port: (ushort)joinAllocation.RelayServer.Port,
+            allocationId: joinAllocation.AllocationIdBytes,
+            connectionData: joinAllocation.ConnectionData,
+            hostConnectionData: joinAllocation.ConnectionData,
+            key: joinAllocation.Key,
+            isSecure: true,
+            isWebSocket: false
+        );
       NetworkManager.Singleton.GetComponent<UnityTransport>().SetRelayServerData(relayServerData);
 
       // 4. Juntar-se ao Lobby da Unity Services
@@ -365,7 +376,17 @@ public class LobbyManager : NetworkBehaviour
 
   private void OnEnable()
   {
-    NetworkManager.Singleton.SceneManager.OnLoadComplete += SceneManager_OnLoadComplete;
+    if (NetworkManager.Singleton != null)
+    {
+      NetworkManager.Singleton.SceneManager.OnLoadComplete += SceneManager_OnLoadComplete;
+    }
+  }
+  private void OnDisable()
+  {
+    if (NetworkManager.Singleton != null)
+    {
+      NetworkManager.Singleton.SceneManager.OnLoadComplete -= SceneManager_OnLoadComplete;
+    }
   }
 
   private void SceneManager_OnLoadComplete(ulong clientId, string sceneName, LoadSceneMode mode)
