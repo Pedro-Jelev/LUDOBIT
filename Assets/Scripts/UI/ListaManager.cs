@@ -1,117 +1,122 @@
 using UnityEngine;
+using UnityEngine.UI;
 using UnityEngine.Networking;
 using System.Collections;
 using System.Collections.Generic;
 
 public class ListaManager : MonoBehaviour
 {
-    [Header("Configuração da API")]
     public string apiUrl = "https://ludobit.onrender.com/api/loja/";
-    public int idJogador;
-
-    [Header("Configuração da Loja")]
+    public int idJogador = 2;
     public GameObject prefabItemLoja;
-<<<<<<< Updated upstream
     public Transform containerPanel;  // Arraste aqui seu "Panel" da Hierarchy
-=======
-    public Transform containerPanel;
-
-    // Usar HashSet para buscas O(1) é mais performático que List/Array para .Contains()
-    private static readonly HashSet<int> allowedIds = new HashSet<int> { 19, 20, 21 };
->>>>>>> Stashed changes
 
     void Start()
     {
+
+        // LISTAGEM MANUAL INICIO
+        /*
+        List<Pacote> listaTeste = new List<Pacote>
+    {
+        new Pacote { ID_Pacote = 19, NomePacote = "StarWars", ValorMoedas = 0, ValorGemas = 1000, EhGratis = false },
+        new Pacote { ID_Pacote = 20, NomePacote = "HarryPotter", ValorMoedas = 0, ValorGemas = 600, EhGratis = false },
+        new Pacote { ID_Pacote = 21, NomePacote = "Jungle", ValorMoedas = 250, ValorGemas = 0, EhGratis = true },
+    };
+
+        foreach (Pacote pacote in listaTeste)
+        {
+            CriarItemLoja(pacote);
+        }
+        // FIM LISTAGEM MANUAL
+        */
+
+        // CHAMADA NA API
         StartCoroutine(CarregarLoja());
+
+        // CHAMADA MANUAL
+        //TesteInstanciarVariosItens();
+    }
+    void TesteInstanciarVariosItens()
+    {
+        for (int i = 0; i < 3; i++)
+        {
+            GameObject novoItem = Instantiate(prefabItemLoja, containerPanel);
+
+            // S� pra diferenciar visualmente cada item:
+            Image img = novoItem.transform.Find("ImgPacote").GetComponent<Image>();
+            img.color = new Color(Random.value, Random.value, Random.value);
+        }
     }
 
     IEnumerator CarregarLoja()
     {
-        idJogador = PlayerData.Instance.ID_Jogador;
-        using (UnityWebRequest request = UnityWebRequest.Get(apiUrl + idJogador))
+        UnityWebRequest request = UnityWebRequest.Get(apiUrl + idJogador);
+        yield return request.SendWebRequest();
+
+        if (request.result != UnityWebRequest.Result.Success)
         {
-            yield return request.SendWebRequest();
+            Debug.LogError("Erro ao carregar loja: " + request.error);
+            yield break;
+        }
 
-            if (request.result != UnityWebRequest.Result.Success)
-            {
-                Debug.LogError("Erro ao carregar loja: " + request.error);
-                yield break;
-            }
 
-            PacotesResponse data = JsonUtility.FromJson<PacotesResponse>(request.downloadHandler.text);
-            Debug.Log($"Encontrados antes do Destroy: {data.pacotes_disponiveis.Count} pacotes, para o jogador: {idJogador}");
-            if (data == null || data.pacotes_disponiveis == null)
-            {
-                Debug.LogError("Erro ao desserializar o JSON da loja.");
-                yield break;
-            }
+        // desserializa diretamente o objeto enviado pela API
+        PacotesResponse data = JsonUtility.FromJson<PacotesResponse>(request.downloadHandler.text);
 
-            foreach (Transform child in containerPanel)
-            {
-                Destroy(child.gameObject);
-            }
 
-<<<<<<< Updated upstream
 
         foreach (Pacote pacote in data.pacotes_disponiveis)
             CriarItemLoja(pacote);
-=======
-            // --- LÓGICA DE FILTRAGEM ATUALIZADA ---
-            Debug.Log($"Encontrados: {data.pacotes_disponiveis.Count} pacotes.");
-            foreach (Pacote pacote in data.pacotes_disponiveis)
-            {
-                string nomeSkin = pacote.Nome;
-
-                // Filtro 2: O nome é nulo, vazio ou "Standard"?
-                if (string.IsNullOrEmpty(nomeSkin) || nomeSkin.Equals("Standard", System.StringComparison.OrdinalIgnoreCase))
-                {
-                    Debug.Log($"Pulando pacote ID {pacote.ID_Pacote} porque é uma skin padrão ou inválida.");
-                    continue; // Pula para o próximo pacote
-                }
-
-                // Se o pacote passou por todos os filtros, então criamos o item.
-                CriarItemLoja(pacote);
-            }
-        }
->>>>>>> Stashed changes
     }
 
     void CriarItemLoja(Pacote pacote)
     {
-        // Agora podemos confiar que 'pacote.Nome' é válido e não é "Standard".
-        string nomeSkin = pacote.Nome;
+        string nomeSkin = ObterNomeSkin(pacote.ID_Pacote);
+        string caminho = $"Skins/{nomeSkin}/Thumbnail/Thumbnail";
+        Sprite sprite = Resources.Load<Sprite>(caminho);
 
-        // Usamos o método que não tem fallback para garantir que o asset exista.
-        Sprite sprite = SkinManager.TryLoadSkinThumbnail(nomeSkin, out bool success);
-
-        // Se o sprite não foi carregado com sucesso (asset faltando), não cria o item.
-        if (!success)
+        if (sprite == null)
         {
-            // O Log de erro já é feito dentro do TryLoadSkinThumbnail.
+            Debug.LogWarning($"Sprite n�o encontrado para: {nomeSkin}");
             return;
         }
 
-        // Instancia e inicializa o item da loja.
-        GameObject novoItemObj = Instantiate(prefabItemLoja, containerPanel);
-        ItemLojaUI itemUI = novoItemObj.GetComponent<ItemLojaUI>();
+        GameObject novoItem = Instantiate(prefabItemLoja, containerPanel);
+        novoItem.transform.Find("ImgPacote").GetComponent<Image>().sprite = sprite;
 
-<<<<<<< Updated upstream
         // --- NOVA PARTE: Definindo o pre�o e o �cone ---
         Text precoTxt = novoItem.transform.Find("PrecoTxt").GetComponent<Text>();
         GameObject moedaIcon = novoItem.transform.Find("MoedaIcon").gameObject;
         GameObject gemaIcon = novoItem.transform.Find("GemaIcon").gameObject;
 
         if (pacote.ValorMoedas > 0)
-=======
-        if (itemUI != null)
->>>>>>> Stashed changes
         {
-            itemUI.Inicializar(pacote, sprite);
+            precoTxt.text = pacote.ValorMoedas.ToString();
+            moedaIcon.SetActive(true);
+            gemaIcon.SetActive(false);
+        }
+        else if (pacote.ValorGemas > 0)
+        {
+            precoTxt.text = pacote.ValorGemas.ToString();
+            moedaIcon.SetActive(false);
+            gemaIcon.SetActive(true);
         }
         else
         {
-            Debug.LogError($"O prefab '{prefabItemLoja.name}' não contém o script 'ItemLojaUI'.");
-            Destroy(novoItemObj);
+            precoTxt.text = "";
+            moedaIcon.SetActive(false);
+            gemaIcon.SetActive(false);
+        }
+    }
+
+    string ObterNomeSkin(int idPacote)
+    {
+        switch (idPacote)
+        {
+            case 19: return "StarWars";
+            case 20: return "HarryPotter";
+            case 21: return "Jungle";
+            default: return "Standard";
         }
     }
 

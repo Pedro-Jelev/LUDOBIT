@@ -150,7 +150,6 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
-<<<<<<< Updated upstream
 --- !u!1 &4421065703772382267
 GameObject:
   m_ObjectHideFlags: 0
@@ -200,8 +199,6 @@ MonoBehaviour:
   textoPreco: {fileID: 2021780131122078630}
   precoDoPacote: 100
   botaoComprar: {fileID: 5937827677968047399}
-=======
->>>>>>> Stashed changes
 --- !u!1 &7960636031608979589
 GameObject:
   m_ObjectHideFlags: 0
@@ -213,7 +210,6 @@ GameObject:
   - component: {fileID: 5277528939785818519}
   - component: {fileID: 6051729731675786354}
   - component: {fileID: 20430142791247660}
-  - component: {fileID: 2707350895395275381}
   m_Layer: 5
   m_Name: ItemLoja 2
   m_TagString: Untagged
@@ -238,6 +234,7 @@ RectTransform:
   - {fileID: 4042530516777991063}
   - {fileID: 8252589099069440114}
   - {fileID: 1622024065909310262}
+  - {fileID: 7127667430863260029}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -283,22 +280,6 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
---- !u!114 &2707350895395275381
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7960636031608979589}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e17d77188e6e81e4d8313fbd8e87b387, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  imgPacote: {fileID: 7623205799699425572}
-  precoTxt: {fileID: 2021780131122078630}
-  moedaIcon: {fileID: 8267839645391718001}
-  gemaIcon: {fileID: 3911603647383859978}
 --- !u!1 &8267839645391718001
 GameObject:
   m_ObjectHideFlags: 0
@@ -532,20 +513,4 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 0}
   m_OnClick:
     m_PersistentCalls:
-<<<<<<< Updated upstream
       m_Calls: []
-=======
-      m_Calls:
-      - m_Target: {fileID: 2707350895395275381}
-        m_TargetAssemblyTypeName: ItemLojaUI, Assembly-CSharp
-        m_MethodName: OnBotaoComprarClick
-        m_Mode: 1
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
->>>>>>> Stashed changes
