@@ -51,4 +51,33 @@ public class SkinManager
         }
         return sprite;
     }
+
+    public static Sprite TryLoadSkinThumbnail(string skinName, out bool success)
+    {
+        // 1. Monta o caminho esperado para o asset dentro da pasta Resources
+        string path = $"Skins/{skinName}/Thumbnail/Thumbnail";
+
+        // 2. Tenta carregar o sprite do caminho especificado
+        Sprite sprite = Resources.Load<Sprite>(path);
+
+        // 3. Verifica se o carregamento falhou (sprite é nulo)
+        if (sprite == null)
+        {
+            // Se falhou, avisa no console qual imagem está faltando
+            Debug.LogWarning($"Thumbnail para a skin '{skinName}' não foi encontrada no caminho: Resources/{path}");
+            
+            // Define o parâmetro de saída como 'false'
+            success = false;
+            
+            // Retorna nulo, indicando que nenhum sprite foi carregado
+            return null;
+        }
+
+        // 4. Se chegou até aqui, o sprite foi encontrado com sucesso
+        // Define o parâmetro de saída como 'true'
+        success = true;
+        
+        // Retorna o sprite que foi carregado
+        return sprite;
+    }
 }
