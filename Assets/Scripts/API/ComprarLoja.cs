@@ -16,6 +16,17 @@ public class LojaManager : MonoBehaviour
 
     // Trava para evitar que o jogador clique para comprar vários itens ao mesmo tempo.
     private bool compraEmAndamento = false;
+    private ListaManager listaManager;
+
+    void Start()
+    {
+        // Pega a referência automaticamente ao iniciar a cena
+        listaManager = FindObjectOfType<ListaManager>();
+        if (listaManager == null)
+        {
+            Debug.LogError("LojaManager não conseguiu encontrar o ListaManager na cena!");
+        }
+    }
 
     /// <summary>
     /// Ponto de entrada público para iniciar uma compra.
@@ -87,10 +98,20 @@ public class LojaManager : MonoBehaviour
                 string rawResponse = request.downloadHandler.text;
                 Debug.Log("Resposta recebida: " + rawResponse);
                 RespostaCompra resposta = JsonUtility.FromJson<RespostaCompra>(rawResponse);
+
                 if (textoDeStatus != null) textoDeStatus.text = resposta.mensagem;
 
-                // TODO: Chamar um método para atualizar a UI do jogador com o novo saldo de gemas!
-                // Ex: UIManager.Instance.AtualizarSaldoDeGemas(resposta.saldo_restante);
+                // REALIMENTA A CLASSE PlayerData COM O NOVO SALDO
+                if (PlayerData.Instance != null && !string.IsNullOrEmpty(resposta.forma_pagamento))
+                {
+                    PlayerData.Instance.AtualizarSaldo(resposta.forma_pagamento, resposta.saldo_restante);
+                }
+                // 2. MANDA A LISTA DA LOJA SER RECARREGADA
+                if (listaManager != null)
+                {
+                    Debug.Log("Compra efetuada. Atualizando a lista da loja...");
+                    listaManager.StartCoroutine(listaManager.CarregarLoja());
+                }
             }
         }
 
@@ -110,7 +131,8 @@ public class LojaManager : MonoBehaviour
     [System.Serializable]
     public class RespostaCompra {
         public string mensagem;
-        public float saldo_restante;
+        public string forma_pagamento; // Adicionado para saber qual saldo atualizar
+        public int saldo_restante; 
     }
 
     [System.Serializable]

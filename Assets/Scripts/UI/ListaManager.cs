@@ -18,7 +18,7 @@ public class ListaManager : MonoBehaviour
         StartCoroutine(CarregarLoja());
     }
 
-    IEnumerator CarregarLoja()
+    public IEnumerator CarregarLoja()
     {
         idJogador = PlayerData.Instance.ID_Jogador;
         // Limpa o painel antes de carregar novos itens para evitar duplicatas
