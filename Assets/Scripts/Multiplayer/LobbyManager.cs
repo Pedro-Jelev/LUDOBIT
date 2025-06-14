@@ -274,9 +274,9 @@ public class LobbyManager : NetworkBehaviour
 
   public async void JoinLobby(Lobby lobby)
   {
+    Debug.Log($"CLIENTE: Tentando entrar no lobby '{lobby.Name}'...");
     try
     {
-      Debug.Log(KEY_RELAY_CODE);
       // 1. Obter o código do Relay a partir dos dados do Lobby
       if (!lobby.Data.TryGetValue(KEY_RELAY_CODE, out DataObject dataObject))
       {
@@ -289,10 +289,22 @@ public class LobbyManager : NetworkBehaviour
       Debug.Log($"Entrando no lobby com código Relay: {relayJoinCode}");
 
       // 2. Juntar-se à alocação do Relay com o código
+      Debug.Log("CLIENTE: Entrando na alocação do Relay...");
       JoinAllocation joinAllocation = await RelayService.Instance.JoinAllocationAsync(relayJoinCode);
+      Debug.Log("CLIENTE: Alocação do Relay recebida com sucesso.");
 
       // 3. Configurar o Unity Transport para usar os dados do Relay
-      NetworkManager.Singleton.GetComponent<UnityTransport>().SetRelayServerData(AllocationUtils.ToRelayServerData(joinAllocation, "dtls"));
+      // NetworkManager.Singleton.GetComponent<UnityTransport>().SetRelayServerData(AllocationUtils.ToRelayServerData(joinAllocation, "dtls"));
+
+      UnityTransport transport = NetworkManager.Singleton.GetComponent<UnityTransport>();
+      if (transport == null)
+      {
+        Debug.LogError("CRÍTICO: Componente UnityTransport não encontrado no NetworkManager!");
+        return;
+      }
+      transport.SetRelayServerData(AllocationUtils.ToRelayServerData(joinAllocation, "dtls"));
+      Debug.Log("CLIENTE: Dados do Relay configurados no Unity Transport.");
+
       // 4. Juntar-se ao Lobby da Unity Services
       Player player = GetPlayer();
       joinedLobby = await LobbyService.Instance.JoinLobbyByIdAsync(lobby.Id, new JoinLobbyByIdOptions
@@ -300,12 +312,19 @@ public class LobbyManager : NetworkBehaviour
         Player = player,
       });
 
+      // 5. INICIAR O CLIENTE DO NETWORK MANAGER
+      Debug.Log("CLIENTE: TUDO PRONTO. CHAMANDO NetworkManager.StartClient()...");
       NetworkManager.Singleton.StartClient();
+      Debug.Log("CLIENTE: A função StartClient() foi chamada. Aguardando callback de conexão...");
     }
     catch (Exception e)
     {
-      Debug.LogError(e);
-      NetworkManager.Singleton.Shutdown();
+      Debug.LogError($"CLIENTE: Ocorreu uma exceção durante o processo de JoinLobby: {e}");
+      // O Shutdown aqui também é importante em caso de falha no meio do caminho
+      if (NetworkManager.Singleton != null && NetworkManager.Singleton.IsClient)
+      {
+        NetworkManager.Singleton.Shutdown();
+      }
       joinedLobby = null;
     }
 
@@ -313,13 +332,32 @@ public class LobbyManager : NetworkBehaviour
 
   private async void LeaveLobby()
   {
-    try
     {
-      await LobbyService.Instance.RemovePlayerAsync(joinedLobby.Id, AuthenticationService.Instance.PlayerId);
-    }
-    catch (LobbyServiceException e)
-    {
-      Debug.Log(e);
+      if (joinedLobby == null) return;
+
+      Debug.Log("Saindo do lobby...");
+      try
+      {
+        string playerId = AuthenticationService.Instance.PlayerId;
+        await LobbyService.Instance.RemovePlayerAsync(joinedLobby.Id, playerId);
+
+        // ======================= PASSO CRÍTICO ADICIONADO =======================
+        // Desliga a conexão de rede local ao sair do lobby
+        if (NetworkManager.Singleton.IsClient || NetworkManager.Singleton.IsHost)
+        {
+          NetworkManager.Singleton.Shutdown();
+        }
+        // ========================================================================
+
+        joinedLobby = null;
+        OnLeftLobby?.Invoke(this, EventArgs.Empty);
+
+        Debug.Log("Saiu do lobby com sucesso.");
+      }
+      catch (LobbyServiceException e)
+      {
+        Debug.Log(e);
+      }
     }
   }
 
