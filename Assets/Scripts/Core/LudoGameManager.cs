@@ -20,10 +20,10 @@ public class LudoGameManager : NetworkBehaviour
     public NetworkVariable<int> lastDiceRollResult = new NetworkVariable<int>(0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
     public NetworkVariable<bool> needsToMovePawn = new NetworkVariable<bool>(false, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
     public NetworkVariable<bool> isGameOver = new NetworkVariable<bool>(false, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
-
     public const float TurnDuration = 45f; // Duração de cada turno em segundos.
     private NetworkVariable<float> turnTimer = new NetworkVariable<float>(0f, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
     private Coroutine serverTurnTimerCoroutine; // Guarda a referência da coroutine do timer no servidor.
+    public NetworkVariable<int> diceRollCounter = new NetworkVariable<int>(0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
 
     private void Awake()
     {
@@ -41,15 +41,16 @@ public class LudoGameManager : NetworkBehaviour
     {
         currentPlayerTurnColor.OnValueChanged += OnTurnColorChanged;
         turnTimer.OnValueChanged += OnTimerValueChanged;
+
         if (IsServer)
         {
             allPlayers = PlayerDataManager.Instance.GetAllPlayers();
             InitializeTurnOrder();
             StartFirstGameTurn(); // Modificado para configurar o primeiro turno corretamente
 
-            if (allPlayers.Count > 0) //
+            if (allPlayers.Count > 0)
             {
-                var firstPlayer = allPlayers.First(); //
+                var firstPlayer = allPlayers.First();
             }
         }
         else
@@ -66,7 +67,8 @@ public class LudoGameManager : NetworkBehaviour
 
             if (BonusSystem.Instance != null)
             {
-                onBonusChanged();
+                ChangeBonus();
+                UpdateBonusUI();
             }
 
         }
@@ -98,32 +100,31 @@ public class LudoGameManager : NetworkBehaviour
         }
     }
 
-    private void onBonusChanged()
+    private void UpdateBonusUI()
     {
-        if (BonusSystem.Instance != null)
-        {
-            updateBonusUIClientRpc();
-        }
+        UpdateBonusUIClientRpc();
     }
-    private bool updateTurnForBonus()
+
+    private bool UpdateBonusForTurn()
     {
         bool isUpdateTurn = false;
 
-        if (BonusSystem.Instance != null)
+        isUpdateTurn = BonusSystem.Instance.addMoveCounter();
+
+        if (isUpdateTurn)
         {
-            isUpdateTurn = BonusSystem.Instance.addMoveCounter();
-            if (isUpdateTurn)
-            {
-                int bonus = UnityEngine.Random.Range(1, 4);
-                BonusSystem.Instance.changeBonusClientRpc(bonus);
-                onBonusChanged();
-            }
-            
+            ChangeBonus();
+            UpdateBonusUI();
         }
 
-        Debug.Log("Move Counter: "+BonusSystem.Instance.getMoveCounter());
+        Debug.Log("Move Counter: " + BonusSystem.Instance.getMoveCounter());
 
         return isUpdateTurn;
+    }
+
+    private void ChangeBonus()
+    {
+        BonusSystem.Instance.changeBonusClientRpc(UnityEngine.Random.Range(1, 4));
     }
 
     private IEnumerator ServerTurnTimerCoroutine()
@@ -172,9 +173,11 @@ public class LudoGameManager : NetworkBehaviour
         lastDiceRollResult.Value = 0;
         needsToMovePawn.Value = false;
 
-        if (updateTurnForBonus())
+        if (BonusSystem.Instance != null)
         {
-            onBonusChanged();
+            // Chama a mudança de bônus para ter um bônus na primeira rodada, a partir disso o controle ocorre por jogadas
+            ChangeBonus();
+            UpdateBonusUI();
         }
 
         ResetAndStartTurnTimer();
@@ -235,9 +238,9 @@ public class LudoGameManager : NetworkBehaviour
         lastDiceRollResult.Value = 0;
         needsToMovePawn.Value = false;
 
-        if (updateTurnForBonus())
+        if (UpdateBonusForTurn())
         {
-            onBonusChanged();
+            UpdateBonusUI();
         }
 
         ResetAndStartTurnTimer();
@@ -323,11 +326,33 @@ public class LudoGameManager : NetworkBehaviour
         // Futuramente, você pode chamar algo como:
         // UIManager.Instance.ShowGameOverPopup(winnerMessage);
     }
-    
+
     [ClientRpc]
-    public void updateBonusUIClientRpc()
+    public void UpdateBonusUIClientRpc()
     {
         BonusUI.Instance.SetBonusUI(BonusSystem.Instance.getBonusName(), BonusSystem.Instance.getBonusDescription());
     }
 
+    [ServerRpc(RequireOwnership = false)]
+    public void AllowDiceRerollServerRpc()
+    {
+        needsToMovePawn.Value = false;
+    }
+
+    public void AddDiceRollCounter()
+    {
+        diceRollCounter.Value++;
+    }
+
+    public int GetDiceRollCounter()
+    {
+        AddDiceRollCounter();
+        return LudoGameManager.Instance.diceRollCounter.Value;
+    }
+
+    [ServerRpc(RequireOwnership = false)]
+    public void ResetDiceRollCounterServerRpc()
+    {
+        LudoGameManager.Instance.diceRollCounter.Value = 0;
+    }
 }

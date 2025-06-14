@@ -342,15 +342,18 @@ public class Pawn : NetworkBehaviour
     }
 
     // Server authoritative method, moves pawn N steps
-    public void ServerMoveSteps(int steps, int newPathIndex, int newGlobalTileId)
+    public void ServerMoveSteps(int newPathIndex, int newGlobalTileId)
     {
         if (!IsServer) return;
         if (State.Value != PawnState.OnBoard && State.Value != PawnState.InHomeStretch) return;
+
+        newPathIndex = BonusSystem.Instance.applyExtraStepForPawn(newPathIndex);
 
         int previousPathIndexOnServer = CurrentPathIndex.Value;
         //PawnState previousStateOnServer = State.Value; // Pode ser útil para lógica mais complexa
 
         CurrentPathIndex.Value = newPathIndex;
+        //CurrentPathIndex.Value = newPathIndex;
         // A mudança de CurrentGlobalTileId.Value acionará ServerHandleGlobalTileIdChange,
         // que removerá do tile antigo e adicionará ao novo.
         CurrentGlobalTileId.Value = newGlobalTileId; // Esta atribuição dispara o OnValueChanged [cite: 196]

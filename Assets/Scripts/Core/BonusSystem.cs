@@ -19,17 +19,23 @@ public class BonusSystem : NetworkBehaviour
     public static BonusSystem Instance;
     private BonusType bonus = BonusType.NoBonus;
     private int diceNumber = 0;
-    private bool extraDiceRoll = false;
+    private bool extraDiceRoll = true;
     private static int BONUSSTEP = 4;
-    private int roll = 1;
     private int moveCounter = 0;
-
     private string bonusName = "";
     private string bonusDescription = "";
 
-    private void Awake()
+    void Awake()
     {
-        Instance = this;
+        if (Instance == null)
+        {
+            Instance = this;
+            DontDestroyOnLoad(gameObject);
+        }
+        else
+        {
+            Destroy(gameObject);
+        }
     }
 
     public void resetMoveCount()
@@ -49,9 +55,6 @@ public class BonusSystem : NetworkBehaviour
             resetMoveCount();
             return true;
         }
-
-        //bonusBackground.changeSprite(moveCount - 1);
-
         return false;
     }
 
@@ -63,21 +66,28 @@ public class BonusSystem : NetworkBehaviour
         switch (bonus)
         {
             case (int)BonusType.BonusDiceNumber:
-                bonusDiceNumber();
+                SetBonusDiceNumberUIText();
                 break;
             case (int)BonusType.BonusDiceRoll:
-                bonusDiceRoll();
+                SetBonusDiceRollUIText();
                 break;
             case (int)BonusType.BonusPawnStep:
-                bonusPawnStep();
+                SetBonusPawnStepUIText();
                 break;
             default:
                 break;
         }
+
+        SetBonus(bonus);
         Debug.Log("O Bônus da vez é: " + bonus);
     }
 
-    private void bonusDiceNumber()
+    public void SetBonus(int bonus)
+    {
+        this.bonus = (BonusType)bonus;
+    }
+
+    private void SetBonusDiceNumberUIText()
     {
         bonusName = "Jogada Bonus";
         bonusDescription = "Adiciona +2 Ao Dado, sendo o\nmáximo de 6";
@@ -89,6 +99,8 @@ public class BonusSystem : NetworkBehaviour
     {
         if (bonus == BonusType.BonusDiceNumber)
         {
+            Debug.Log("Original: " + Convert.ToString(roll));
+
             int sum = roll + diceNumber;
 
             if (roll == 6 || sum > 6)
@@ -97,13 +109,13 @@ public class BonusSystem : NetworkBehaviour
             }
             else
             {
-                return sum; 
+                return sum;
             }
         }
         return roll;
     }
 
-    private void bonusDiceRoll()
+    private void SetBonusDiceRollUIText()
     {
         bonusName =  "Jogada Adicional";
         bonusDescription = "Pode jogar o dado novamente\ncaso não consiga mover \nnenhum peão";
@@ -122,19 +134,29 @@ public class BonusSystem : NetworkBehaviour
         return diceNumber;
     }
 
-    public bool isExtraDiceRoll()
+    public bool isExtraDiceRoll(int diceRollCounter)
     {
-        if (extraDiceRoll && roll == 1)
-        {
-            roll--;
-            return true;
-        }
+        Debug.Log("Dice Roll Counter: " + diceRollCounter.ToString());
+        Debug.Log("Extra dice roll  : " + extraDiceRoll.ToString());
 
-        roll = 1;
+        if (bonus == BonusType.BonusDiceRoll)
+        {
+            if (extraDiceRoll && diceRollCounter <= 1)
+            {
+                Debug.Log("Joga novamente o dado");
+                return true;
+            }
+            else
+            {
+                Debug.Log("Não joga o dado novamente");
+                extraDiceRoll = true;
+                return false;
+            }
+        }
         return false;
     }
 
-    private void bonusPawnStep()
+    private void SetBonusPawnStepUIText()
     {
         bonusName = "Movimento Adicional";
         bonusDescription = "Se movimenta +4 casas, não conta\ncomo bônus ao dado";
@@ -144,7 +166,8 @@ public class BonusSystem : NetworkBehaviour
     {
         if (bonus == BonusType.BonusPawnStep)
         {
-            return (steps + BONUSSTEP);
+            Debug.Log("Previous Step" + steps);
+            return steps + BONUSSTEP;
         }
         else
         {

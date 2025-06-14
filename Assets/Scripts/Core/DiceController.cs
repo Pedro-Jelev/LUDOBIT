@@ -184,6 +184,9 @@ public class DiceController : NetworkBehaviour
 
         // --- FIM DA LÓGICA DE DEBUG ---
 
+        // Aplica o bônus do dado - Limitado a 6
+        currentValue.Value = BonusSystem.Instance.applyBonusDiceNumberToRoll(currentValue.Value);
+
         // IMPORTANT: Call LGM to process result BEFORE setting isRolling to false,
         // so LGM knows the roll value that corresponds to this "action phase".
         LudoGameManager.Instance.ProcessDiceRollResult(currentValue.Value);

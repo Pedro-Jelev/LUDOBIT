@@ -115,7 +115,7 @@ public class PlayerController : NetworkBehaviour
             LudoGameManager.Instance.GetCurrentPlayerTurnId() == OwnerClientId)
         {
             if (LudoGameManager.Instance.needsToMovePawn.Value)
-            {
+            {        
                 if (!acaoDeMovimentoAnunciada)
                 {
                     int diceResult = LudoGameManager.Instance.lastDiceRollResult.Value;
@@ -167,8 +167,16 @@ public class PlayerController : NetworkBehaviour
 
         if (movablePawns.Count == 0 && myPawns.Any(p => p != null && p.State.Value != Pawn.PawnState.Finished))
         {
-            Debug.LogWarning($"[PlayerController {OwnerClientId}] Nenhum peão pode ser movido com o resultado {diceResult}. Passando a vez automaticamente.");
-            RequestNoValidMoveServerRpc();
+            if (!BonusSystem.Instance.isExtraDiceRoll(LudoGameManager.Instance.GetDiceRollCounter()))
+            {
+                LudoGameManager.Instance.ResetDiceRollCounterServerRpc();
+                Debug.LogWarning($"[PlayerController {OwnerClientId}] Nenhum peão pode ser movido com o resultado {diceResult}. Passando a vez automaticamente.");
+                RequestNoValidMoveServerRpc();
+            }
+            else
+            {
+                LudoGameManager.Instance.AllowDiceRerollServerRpc();
+            }
         }
         else if (movablePawns.Count > 0)
         {
@@ -501,7 +509,7 @@ public class PlayerController : NetworkBehaviour
         // Executa o movimento real no Peão
         // Nota: movingPawn.ServerMoveSteps atualiza as NetworkVariables do peão para CurrentPathIndex e CurrentGlobalTileId.
         // O RPC de animação do cliente usará esses novos valores.
-        movingPawn.ServerMoveSteps(stepsSuccessfullyTaken, actualFinalPathIndex, actualGlobalTileIdForLanding);
+        movingPawn.ServerMoveSteps(actualFinalPathIndex, actualGlobalTileIdForLanding);
         LudoGameManager.Instance.PlayerActionCompleted();
     }
 
