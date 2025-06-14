@@ -3,6 +3,7 @@ using UnityEngine.UI;
 using UnityEngine.Networking;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 
 public class ListaManager : MonoBehaviour
 {
@@ -10,6 +11,7 @@ public class ListaManager : MonoBehaviour
     public int idJogador = 2;
     public GameObject prefabItemLoja;
     public Transform containerPanel;  // Arraste aqui seu "Panel" da Hierarchy
+    private static readonly int[] allowedIds = { 17, 19, 20, 21 };
 
     void Start()
     {
@@ -64,9 +66,14 @@ public class ListaManager : MonoBehaviour
         PacotesResponse data = JsonUtility.FromJson<PacotesResponse>(request.downloadHandler.text);
 
 
-
         foreach (Pacote pacote in data.pacotes_disponiveis)
+        {
+            // se o ID não estiver na lista, pula este pacote
+            if (!allowedIds.Contains(pacote.ID_Pacote))
+                continue;
+
             CriarItemLoja(pacote);
+        }
     }
 
     void CriarItemLoja(Pacote pacote)
