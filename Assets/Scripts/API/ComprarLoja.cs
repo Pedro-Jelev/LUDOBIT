@@ -65,14 +65,17 @@ public class LojaManager : MonoBehaviour
 
         // Pega o ID do jogador que fez o login
         int idJogadorLogado = PlayerData.Instance.ID_Jogador;
+        int idPacote = ItemLojaData.Instance.IdPacote;
+        int precoPacote = ItemLojaData.Instance.Preco;
+
 
         // Cria uma instância da nossa classe de dados ANINHADA
         DadosCompra dados = new DadosCompra
         {
             ID_Jogador = idJogadorLogado,
-            ID_Pacote = idPacoteParaComprar,
+            ID_Pacote = idPacote,
             forma_pagamento = formaDePagamento,
-            preco = precoDoPacote
+            preco = precoPacote
         };
 
         string corpoJson = JsonUtility.ToJson(dados);

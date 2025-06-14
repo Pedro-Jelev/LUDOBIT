@@ -159,8 +159,8 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 7127667430863260029}
-  - component: {fileID: 267614474494472888}
   - component: {fileID: 4372213597723267143}
+  - component: {fileID: 2235905867279367407}
   m_Layer: 0
   m_Name: CompraManager
   m_TagString: Untagged
@@ -183,18 +183,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 5277528939785818519}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &267614474494472888
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4421065703772382267}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c17e0523dc51997419d82f6e57006897, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!114 &4372213597723267143
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -208,6 +196,24 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   IdPacote: 0
+  Preco: 0
+--- !u!114 &2235905867279367407
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4421065703772382267}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a42cbd41e3b8054438fa061791d02abc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  idPacoteParaComprar: 1
+  formaDePagamento: gema
+  textoPreco: {fileID: 2021780131122078630}
+  precoDoPacote: 0
+  botaoComprar: {fileID: 5937827677968047399}
 --- !u!1 &7960636031608979589
 GameObject:
   m_ObjectHideFlags: 0
@@ -522,4 +528,16 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 0}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 2235905867279367407}
+        m_TargetAssemblyTypeName: LojaManager, Assembly-CSharp
+        m_MethodName: IniciarProcessoDeCompra
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
