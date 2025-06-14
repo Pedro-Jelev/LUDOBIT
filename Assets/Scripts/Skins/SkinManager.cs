@@ -51,4 +51,21 @@ public class SkinManager
         }
         return sprite;
     }
+
+    public static Sprite TryLoadSkinThumbnail(string skinName, out bool success)
+    {
+        string path = $"Skins/{skinName}/Thumbnail/Thumbnail";
+        Sprite sprite = Resources.Load<Sprite>(path);
+
+        if (sprite == null)
+        {
+            // Apenas avisa no console e informa o fracasso.
+            Debug.LogWarning($"Thumbnail para a skin '{skinName}' não foi encontrada no caminho: Resources/{path}");
+            success = false;
+            return null;
+        }
+
+        success = true;
+        return sprite;
+    }
 }
