@@ -1332,12 +1332,12 @@ MonoBehaviour:
   m_GameObject: {fileID: 2085062285}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 7e08ad99c245c37469a0769a8bd88b70, type: 3}
+  m_Script: {fileID: 11500000, guid: 5d9a8ef2c1f3d4f4a85ca3ac99b11f51, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
   apiUrl: https://ludobit.onrender.com/api/loja/
-  idJogador: 1
-  prefabItemLoja: {fileID: 7960636031608979589, guid: ff6de84a32781dc4ba7aac477595004d, type: 3}
+  idJogador: 2
+  prefabItemLoja: {fileID: 7960636031608979589, guid: 67a9fdbb8abfd77458a1256eb060708b, type: 3}
   containerPanel: {fileID: 1383407684}
 --- !u!4 &2085062287
 Transform:

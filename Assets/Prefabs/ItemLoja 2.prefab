@@ -140,7 +140,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 3421894052382477777, guid: 216280544ce2caa4eae343951cad9b90, type: 3}
+  m_Sprite: {fileID: 3421894052382477777, guid: 60980de70c3bcd848979f07f80286777, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -159,7 +159,8 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 7127667430863260029}
-  - component: {fileID: 1357630509452355365}
+  - component: {fileID: 267614474494472888}
+  - component: {fileID: 4372213597723267143}
   m_Layer: 0
   m_Name: CompraManager
   m_TagString: Untagged
@@ -182,7 +183,7 @@ Transform:
   m_Children: []
   m_Father: {fileID: 5277528939785818519}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1357630509452355365
+--- !u!114 &267614474494472888
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -191,14 +192,22 @@ MonoBehaviour:
   m_GameObject: {fileID: 4421065703772382267}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: bf4e83f8b619e0e4f84b9e1fb3d59c14, type: 3}
+  m_Script: {fileID: 11500000, guid: c17e0523dc51997419d82f6e57006897, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  idPacoteParaComprar: 1
-  formaDePagamento: moeda
-  textoPreco: {fileID: 2021780131122078630}
-  precoDoPacote: 100
-  botaoComprar: {fileID: 5937827677968047399}
+--- !u!114 &4372213597723267143
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4421065703772382267}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e17d77188e6e81e4d8313fbd8e87b387, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  IdPacote: 0
 --- !u!1 &7960636031608979589
 GameObject:
   m_ObjectHideFlags: 0
@@ -345,7 +354,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 5299788333793493197, guid: a7403de7bff168e4c92c5bee6714da7f, type: 3}
+  m_Sprite: {fileID: 5299788333793493197, guid: dad6df8d68f26dc49bd42974ea3571ad, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1

@@ -84,6 +84,13 @@ public class ListaManager : MonoBehaviour
         GameObject novoItem = Instantiate(prefabItemLoja, containerPanel);
         novoItem.transform.Find("ImgPacote").GetComponent<Image>().sprite = sprite;
 
+
+        //PREENCHENDO IdPacote ao instanciar
+        var data = novoItem.transform.Find("CompraManager")  // ou "Dados", dependendo de onde colocou
+                           .GetComponent<ItemLojaData>();
+        if (data != null)
+            data.IdPacote = pacote.ID_Pacote;
+
         // --- NOVA PARTE: Definindo o preço e o ícone ---
         Text precoTxt = novoItem.transform.Find("PrecoTxt").GetComponent<Text>();
         GameObject moedaIcon = novoItem.transform.Find("MoedaIcon").gameObject;

@@ -134,7 +134,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      ErroCadastro_0: -1449385203246169998
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
