@@ -309,9 +309,9 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
-      - m_Target: {fileID: 1444754191884228813}
-        m_TargetAssemblyTypeName: GemPurchaseManager, Assembly-CSharp
-        m_MethodName: ComprarGemas
+      - m_Target: {fileID: 938318246733352959}
+        m_TargetAssemblyTypeName: ComprarManager, Assembly-CSharp
+        m_MethodName: ConfirmarCompra
         m_Mode: 3
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -349,6 +349,7 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
+  - {fileID: 3887403767959080177}
   - {fileID: 4924751444394169128}
   - {fileID: 6496752859645283208}
   - {fileID: 4321123725256737988}
@@ -598,6 +599,50 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   popupRoot: {fileID: 3378716999293976401}
+--- !u!1 &6433219429230988474
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 3887403767959080177}
+  - component: {fileID: 938318246733352959}
+  m_Layer: 0
+  m_Name: GameObject
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &3887403767959080177
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6433219429230988474}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: -48.975525, y: -18.3656, z: 6.1015253}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 3939951722030799666}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &938318246733352959
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6433219429230988474}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c17e0523dc51997419d82f6e57006897, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &6764519078268959556
 GameObject:
   m_ObjectHideFlags: 0

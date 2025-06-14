@@ -264,9 +264,9 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
-      - m_Target: {fileID: 3949472448427427990}
-        m_TargetAssemblyTypeName: GemPurchaseManager, Assembly-CSharp
-        m_MethodName: ComprarGemas
+      - m_Target: {fileID: 3099255561539510818}
+        m_TargetAssemblyTypeName: ComprarManager, Assembly-CSharp
+        m_MethodName: ConfirmarCompra
         m_Mode: 3
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
