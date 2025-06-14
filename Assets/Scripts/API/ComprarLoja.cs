@@ -33,13 +33,26 @@ public class LojaManager : MonoBehaviour
     [Header("Configurações do Pacote")]
     public int idPacoteParaComprar = 1;
     public string formaDePagamento = "moeda";
-    public int precoDoPacote = 100;
+    public Text textoPreco; // Ou public TextMeshProUGUI textoPreco;
+    public int precoDoPacote;
 
     [Header("Referências UI (Legacy)")]
-    public Text textoDeFeedback;
     public Button botaoComprar;
 
     private string urlApiCompra = "https://ludobit.onrender.com/api/comprar_pacote"; // Lembre-se de usar seu IP real se necessário
+
+    void Start()
+    {
+        // Converte o texto para int e armazena na variável
+        if (textoPreco != null)
+        {
+            precoDoPacote = int.Parse(textoPreco.text);
+        }
+        else
+        {
+            Debug.LogError("A referência ao texto do preço não foi definida no Inspector!");
+        }
+    }
 
     public void IniciarProcessoDeCompra()
     {
@@ -49,7 +62,6 @@ public class LojaManager : MonoBehaviour
     private IEnumerator ComprarPacoteCoroutine()
     {
         if (botaoComprar != null) botaoComprar.interactable = false;
-        if (textoDeFeedback != null) textoDeFeedback.text = "Processando...";
 
         // Pega o ID do jogador que fez o login
         int idJogadorLogado = PlayerData.Instance.ID_Jogador;
@@ -80,21 +92,16 @@ public class LojaManager : MonoBehaviour
                 try
                 {
                     RespostaErro erro = JsonUtility.FromJson<RespostaErro>(request.downloadHandler.text);
-                    if (textoDeFeedback != null) textoDeFeedback.text = "Erro: " + erro.erro;
                 }
                 catch
                 {
-                    if (textoDeFeedback != null) textoDeFeedback.text = "Erro de conexão.";
+                    //TODO CATCH
                 }
             }
             else
             {
                 Debug.Log("Resposta recebida: " + request.downloadHandler.text);
                 RespostaCompra resposta = JsonUtility.FromJson<RespostaCompra>(request.downloadHandler.text);
-                if (textoDeFeedback != null)
-                {
-                    textoDeFeedback.text = resposta.mensagem;
-                }
             }
         }
 
