@@ -241,6 +241,7 @@ MonoBehaviour:
   ID_Peao_Equipado: 0
   ID_Tabuleiro_Equipado: 0
   ID_Dado_Equipado: 0
+  Lobby_Authentication: 
 --- !u!4 &83961958
 Transform:
   m_ObjectHideFlags: 0
@@ -1448,7 +1449,7 @@ MonoBehaviour:
   ConnectionData:
     Address: 127.0.0.1
     Port: 7777
-    ServerListenAddress: 127.0.0.1
+    ServerListenAddress: 0.0.0.0
   DebugSimulator:
     PacketDelayMS: 0
     PacketJitterMS: 0
