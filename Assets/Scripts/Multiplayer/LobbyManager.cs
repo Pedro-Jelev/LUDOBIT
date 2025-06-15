@@ -60,17 +60,6 @@ public class LobbyManager : NetworkBehaviour
   private void Start()
   {
     Authenticated(PlayerData.Instance.NomeUsuario);
-    NetworkManager.Singleton.OnClientConnectedCallback += OnConnectedToServer;
-    NetworkManager.Singleton.OnClientDisconnectCallback += OnDisconnectedFromServer;
-  }
-
-  private void OnConnectedToServer(ulong clientId)
-  {
-    // O clientId do próprio cliente é sempre 0 no seu próprio callback, mas o importante é que o evento foi disparado.
-    if (clientId == NetworkManager.Singleton.LocalClientId)
-    {
-      Debug.Log("CLIENTE: Conectado ao servidor com sucesso!");
-    }
   }
 
   private void OnClientConnected(ulong clientId)
@@ -79,19 +68,9 @@ public class LobbyManager : NetworkBehaviour
     // Aqui você pode habilitar o botão "Start Game" apenas quando
     // NetworkManager.Singleton.ConnectedClients.Count == joinedLobby.Players.Count
   }
-
-  private void OnDisconnectedFromServer(ulong clientId)
-  {
-    Debug.Log("CLIENTE: Desconectado do servidor.");
-  }
   private void Awake()
   {
     NetworkManager.Singleton.OnClientConnectedCallback += OnClientConnected;
-    /*     if (Instance != null && Instance != this)
-        {
-          Destroy(gameObject);
-          return;
-        } */
     Instance = this;
 
     DontDestroyOnLoad(gameObject);
@@ -109,17 +88,32 @@ public class LobbyManager : NetworkBehaviour
 
   public async void Authenticated(string playerName)
   {
-    this.playerName = playerName;
-    InitializationOptions initializationOptions = new InitializationOptions();
-    initializationOptions.SetProfile(playerName);
-    await UnityServices.InitializeAsync(initializationOptions);
-
-    AuthenticationService.Instance.SignedIn += () =>
+    if (PlayerData.Instance.Lobby_Authentication != "")
     {
-      RefreshLobbyList();
-    };
+      Debug.Log("O usuário já está logado de forma anônima.");
+      isServicesInitialized = true;
+      return;
+    }
 
-    await AuthenticationService.Instance.SignInAnonymouslyAsync();
+    try
+    {
+      this.playerName = playerName;
+      InitializationOptions initializationOptions = new InitializationOptions();
+      initializationOptions.SetProfile(playerName);
+      await UnityServices.InitializeAsync(initializationOptions);
+
+      AuthenticationService.Instance.SignedIn += () =>
+      {
+        RefreshLobbyList();
+      };
+
+      await AuthenticationService.Instance.SignInAnonymouslyAsync();
+    }
+    catch (System.Exception e)
+    {
+      Debug.Log(e);
+      throw;
+    }
     PlayerData.Instance.Lobby_Authentication = AuthenticationService.Instance.PlayerId;
     isServicesInitialized = true;
   }
@@ -243,29 +237,6 @@ public class LobbyManager : NetworkBehaviour
       int maxPlayers = 2;
       bool isPrivate = false;
 
-      // // Criar alocação no Relay
-      // Allocation allocation = await RelayService.Instance.CreateAllocationAsync(maxPlayers);
-      // string joinCode = await RelayService.Instance.GetJoinCodeAsync(allocation.AllocationId);
-
-      // // Configurar RelayServerData
-      // RelayServerData relayServerData = new RelayServerData(
-      //       host: allocation.RelayServer.IpV4,
-      //       port: (ushort)allocation.RelayServer.Port,
-      //       allocationId: allocation.AllocationIdBytes,
-      //       connectionData: allocation.ConnectionData,
-      //       hostConnectionData: allocation.ConnectionData,
-      //       key: allocation.Key,
-      //       isSecure: true,
-      //       isWebSocket: false
-      //   );
-
-      // // Configurar o transporte
-      // NetworkManager.Singleton.GetComponent<UnityTransport>().SetRelayServerData(relayServerData);
-
-      // // Iniciar o host
-      // NetworkManager.Singleton.StartHost();
-
-      // Criar o lobby com os dados do Relay
       Player player = GetPlayer();
       CreateLobbyOptions options = new CreateLobbyOptions
       {
@@ -333,68 +304,14 @@ public class LobbyManager : NetworkBehaviour
     {
       await LobbyService.Instance.UpdateLobbyAsync(joinedLobby.Id, new UpdateLobbyOptions
       {
-        Data = new Dictionary<string, DataObject> {
-                    {KEY_START_GAME, new DataObject(DataObject.VisibilityOptions.Public, "1")}
-                }
+        Data = new Dictionary<string, DataObject>
+        {
+          {KEY_START_GAME, new DataObject(DataObject.VisibilityOptions.Public, "1")}
+        }
       });
     }
 
     OnJoinedLobby?.Invoke(this, new LobbyEventArgs { lobby = joinedLobby });
-    // try
-    // {
-    //   // 1. Obter o código do Relay a partir dos dados do Lobby
-    //   if (!lobby.Data.TryGetValue(KEY_RELAY_CODE, out DataObject dataObject))
-    //   {
-    //     Debug.LogError($"CRÍTICO: Não foi possível encontrar o código do Relay (chave: {KEY_RELAY_CODE}) nos dados do lobby. O lobby não pode ser acessado.");
-    //     return; // Interrompe a execução para evitar o crash
-    //   }
-
-    //   string relayJoinCode = dataObject.Value;
-    //   Debug.Log($"Entrando no lobby com código Relay: {relayJoinCode}");
-
-    //   // 2. Juntar-se à alocação do Relay com o código
-    //   Debug.Log("CLIENTE: Entrando na alocação do Relay...");
-    //   JoinAllocation joinAllocation = await RelayService.Instance.JoinAllocationAsync(relayJoinCode);
-    //   Debug.Log("CLIENTE: Alocação do Relay recebida com sucesso.");
-
-    //   // 3. Configurar o Unity Transport para usar os dados do Relay
-    //   // NetworkManager.Singleton.GetComponent<UnityTransport>().SetRelayServerData(AllocationUtils.ToRelayServerData(joinAllocation, "dtls"));
-    //   //UnityTransport transport = NetworkManager.Singleton.GetComponent<UnityTransport>();
-    //   RelayServerData relayServerData = new RelayServerData(
-    //         host: joinAllocation.RelayServer.IpV4,
-    //         port: (ushort)joinAllocation.RelayServer.Port,
-    //         allocationId: joinAllocation.AllocationIdBytes,
-    //         connectionData: joinAllocation.ConnectionData,
-    //         hostConnectionData: joinAllocation.ConnectionData,
-    //         key: joinAllocation.Key,
-    //         isSecure: true,
-    //         isWebSocket: false
-    //     );
-    //   NetworkManager.Singleton.GetComponent<UnityTransport>().SetRelayServerData(relayServerData);
-
-    //   // 4. Juntar-se ao Lobby da Unity Services
-    //   Player player = GetPlayer();
-    //   joinedLobby = await LobbyService.Instance.JoinLobbyByIdAsync(lobby.Id, new JoinLobbyByIdOptions
-    //   {
-    //     Player = player,
-    //   });
-
-    //   // 5. INICIAR O CLIENTE DO NETWORK MANAGER
-    //   Debug.Log("CLIENTE: TUDO PRONTO. CHAMANDO NetworkManager.StartClient()...");
-    //   NetworkManager.Singleton.StartClient();
-    //   Debug.Log("CLIENTE: A função StartClient() foi chamada. Aguardando callback de conexão...");
-    // }
-    // catch (Exception e)
-    // {
-    //   Debug.LogError($"CLIENTE: Ocorreu uma exceção durante o processo de JoinLobby: {e}");
-    //   // O Shutdown aqui também é importante em caso de falha no meio do caminho
-    //   if (NetworkManager.Singleton != null && NetworkManager.Singleton.IsClient)
-    //   {
-    //     NetworkManager.Singleton.Shutdown();
-    //   }
-    //   joinedLobby = null;
-    // }
-
   }
 
   public async void LeaveLobby()
@@ -408,13 +325,10 @@ public class LobbyManager : NetworkBehaviour
         string playerId = AuthenticationService.Instance.PlayerId;
         await LobbyService.Instance.RemovePlayerAsync(joinedLobby.Id, playerId);
 
-        // ======================= PASSO CRÍTICO ADICIONADO =======================
-        // Desliga a conexão de rede local ao sair do lobby
         if (NetworkManager.Singleton.IsClient || NetworkManager.Singleton.IsHost)
         {
           NetworkManager.Singleton.Shutdown();
         }
-        // ========================================================================
 
         joinedLobby = null;
         OnLeftLobby?.Invoke(this, EventArgs.Empty);
@@ -428,21 +342,6 @@ public class LobbyManager : NetworkBehaviour
     }
   }
 
-  // private void OnEnable()
-  // {
-  //   if (NetworkManager.Singleton != null)
-  //   {
-  //     NetworkManager.Singleton.SceneManager.OnLoadComplete += SceneManager_OnLoadComplete;
-  //   }
-  // }
-  // private void OnDisable()
-  // {
-  //   if (NetworkManager.Singleton != null)
-  //   {
-  //     NetworkManager.Singleton.SceneManager.OnLoadComplete -= SceneManager_OnLoadComplete;
-  //   }
-  // }
-
   private void SceneManager_OnLoadComplete(ulong clientId, string sceneName, LoadSceneMode mode)
   {
     Debug.Log($"Cena carregada por clientId: {clientId} - Cena: {sceneName}");
@@ -450,7 +349,6 @@ public class LobbyManager : NetworkBehaviour
 
   public async void StartGame()
   {
-    // 1. Apenas o Host pode iniciar o jogo
     if (!IsLobbyHost())
     {
       Debug.LogWarning("Tentativa de iniciar o jogo por um não-host.");
@@ -460,8 +358,6 @@ public class LobbyManager : NetworkBehaviour
     try
     {
       Debug.Log("Iniciando o jogo...");
-
-      // 2. Trancar o lobby para impedir novos jogadores
       joinedLobby = await LobbyService.Instance.UpdateLobbyAsync(joinedLobby.Id, new UpdateLobbyOptions
       {
         IsLocked = true
@@ -472,8 +368,6 @@ public class LobbyManager : NetworkBehaviour
       Debug.Log($"Host: {NetworkManager.Singleton.IsHost}");
       Debug.Log("Antes de carregar a cena...");
 
-      // 3. Carregar a cena do jogo para todos os clientes
-      //    Substitua "SuaCenaDeJogo" pelo nome real da sua cena.
       SceneManager.LoadScene("Sala", UnityEngine.SceneManagement.LoadSceneMode.Single);
       Debug.Log("Depois de chamar o LoadScene...");
 
@@ -483,19 +377,6 @@ public class LobbyManager : NetworkBehaviour
       Debug.LogError($"Erro ao iniciar o jogo: {e}");
     }
   }
-
-  /* public void OnBotaoComprarClick()
-  {
-    if (lobbyManager != null)
-    {
-      // Pede ao LojaManager para iniciar a compra, passando este próprio item como referência.
-      lobbyManager.JoinLobby()
-    }
-    else
-    {
-      Debug.LogError("Não foi possível realizar a compra pois o LojaManager não foi encontrado.");
-    }
-  } */
 
   private void PrintPlayers()
   {
@@ -553,9 +434,10 @@ public class LobbyManager : NetworkBehaviour
       RelayJoinCode = joinCode;
       await LobbyService.Instance.UpdateLobbyAsync(joinedLobby.Id, new UpdateLobbyOptions
       {
-        Data = new Dictionary<string, DataObject> {
-                    { KEY_RELAY_CODE, new DataObject(DataObject.VisibilityOptions.Public, joinCode) }
-                }
+        Data = new Dictionary<string, DataObject>
+        {
+          { KEY_RELAY_CODE, new DataObject(DataObject.VisibilityOptions.Public, joinCode) }
+        }
       });
       alreadyStartedGame = true;
     }

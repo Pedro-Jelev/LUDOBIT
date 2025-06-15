@@ -13,6 +13,8 @@ public class LojaManager : MonoBehaviour
     [Header("Referências UI de Feedback")]
     [Tooltip("Um texto na tela para mostrar o status da compra, ex: 'Comprando...'")]
     public Text textoDeStatus; // Opcional, mas recomendado
+    public Text qtdadeMoedas;
+    public Text qtdadeGemas;
 
     // Trava para evitar que o jogador clique para comprar vários itens ao mesmo tempo.
     private bool compraEmAndamento = false;
@@ -111,6 +113,16 @@ public class LojaManager : MonoBehaviour
                 {
                     Debug.Log("Compra efetuada. Atualizando a lista da loja...");
                     listaManager.StartCoroutine(listaManager.CarregarLoja());
+                }
+
+                if (qtdadeGemas != null)
+                {
+                    qtdadeGemas.text = PlayerData.Instance.Gemas.ToString();
+                }
+
+                if (qtdadeMoedas != null)
+                {
+                    qtdadeMoedas.text = PlayerData.Instance.Moedas.ToString();
                 }
             }
         }

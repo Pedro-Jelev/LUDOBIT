@@ -180,9 +180,10 @@ public class SalaManager : NetworkBehaviour
 
     private void RegistrarCor(PlayerDataManager.PlayerColor cor)
     {
-        if (!IsClient) return;
-
+        //if (!IsClient) return;
+    
         string skinParaRegistrar = string.IsNullOrEmpty(selectedSkinName) ? "Standard" : selectedSkinName;
+        Debug.Log($"[REGISTRARCOR] COR: {cor}, SKIN: {skinParaRegistrar}");
         PlayerDataManager.Instance.RequestPlayerRegistration(cor, skinParaRegistrar);
     }
 
