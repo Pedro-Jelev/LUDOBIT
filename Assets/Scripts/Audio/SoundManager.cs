@@ -133,4 +133,16 @@ public class SoundManager : MonoBehaviour
 
         sfxSource.PlayOneShot(clip);
     }
+    public void StopMusic()
+    {
+        if (musicSource != null && musicSource.isPlaying)
+        {
+            musicSource.Stop();
+        }
+
+        if (sfxSource != null && sfxSource.isPlaying)
+        {
+            sfxSource.Stop();
+        }
+    }
 }

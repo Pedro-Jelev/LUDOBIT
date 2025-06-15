@@ -24,7 +24,7 @@ public class LobbyListItemUI : MonoBehaviour
   public void SetLobbyInfo(Lobby lobby)
   {
     this.lobby = lobby;
-    lobbyNameText.text = $"{lobby.Name} / {lobby.LobbyCode}"; 
+    lobbyNameText.text = $"{lobby.Name}"; 
     playerCountText.text = $"{lobby.Players.Count}/{lobby.MaxPlayers}";
   }
 }

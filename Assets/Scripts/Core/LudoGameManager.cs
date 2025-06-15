@@ -346,6 +346,10 @@ public class LudoGameManager : NetworkBehaviour
     [ClientRpc]
     private void AnnounceGameEndedClientRpc()
     {
+        if (SoundManager.Instance != null)
+        {
+            SoundManager.Instance.StopMusic(); // Ou SoundManager.Instance.StopAllSounds();
+        }
         // Este código agora executa em TODOS os clientes.
         Debug.Log("[CLIENTE] O jogo terminou sem um vencedor definido.");
 
@@ -355,6 +359,11 @@ public class LudoGameManager : NetworkBehaviour
     [ClientRpc]
     private void AnnounceWinnerClientRpc(ulong winnerId, PlayerDataManager.PlayerColor winnerColor)
     {
+
+        if (SoundManager.Instance != null)
+        {
+            SoundManager.Instance.StopMusic(); // Ou SoundManager.Instance.StopAllSounds();
+        }
         // Pega o ID do cliente local (a máquina que está executando este código)
         ulong localClientId = NetworkManager.Singleton.LocalClientId;
 
