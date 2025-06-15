@@ -358,7 +358,7 @@ public class Pawn : NetworkBehaviour
         // Lógica para atualizar State para InHomeStretch ou Finished [cite: 201, 202]
         // (Ajuste os valores de homeStretchStartIndex e finishedPathIndex conforme seu path)
         int homeStretchStartIndex = 56; // Exemplo, ajuste ao seu path 
-        int finishedPathIndex = 61;   // Exemplo, ajuste ao seu path
+        int finishedPathIndex = 60;   // Exemplo, ajuste ao seu path
 
         if (CurrentPathIndex.Value >= homeStretchStartIndex && CurrentPathIndex.Value < finishedPathIndex && State.Value == PawnState.OnBoard)
         {
