@@ -2957,5 +2957,5 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   isSafeSquare: 1
-  globalTileId: 116
+  globalTileId: 117
   pawnsOnThisTile: []
