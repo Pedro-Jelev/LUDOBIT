@@ -1,19 +1,10 @@
 fileFormatVersion: 2
-<<<<<<<< HEAD:Assets/Resources/Skins/Standard/Dice/2.png.meta
 guid: 31e6e39bb668a3a41b2f89e596d143a6
-TextureImporter:
-  internalIDToNameTable:
-  - first:
-      213: -5225540622116197949
-    second: 02_0
-========
-guid: 1a303aa4e0678dc4cac94b1c7ea09b05
 TextureImporter:
   internalIDToNameTable:
   - first:
       213: 9143868440440847147
     second: gear_0
->>>>>>>> origin/Develop:Assets/Resources/Icons/gear.png.meta
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -122,22 +113,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-<<<<<<<< HEAD:Assets/Resources/Skins/Standard/Dice/2.png.meta
-      name: 02_0
-========
       name: gear_0
->>>>>>>> origin/Develop:Assets/Resources/Icons/gear.png.meta
       rect:
         serializedVersion: 2
         x: 0
         y: 0
-<<<<<<<< HEAD:Assets/Resources/Skins/Standard/Dice/2.png.meta
-        width: 256
-        height: 256
-========
         width: 640
         height: 640
->>>>>>>> origin/Develop:Assets/Resources/Icons/gear.png.meta
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -146,13 +128,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-<<<<<<<< HEAD:Assets/Resources/Skins/Standard/Dice/2.png.meta
-      spriteID: 3c9e3638d762b77b0800000000000000
-      internalID: -5225540622116197949
-========
       spriteID: b2bb16976eb85ee70800000000000000
       internalID: 9143868440440847147
->>>>>>>> origin/Develop:Assets/Resources/Icons/gear.png.meta
       vertices: []
       indices: 
       edges: []
@@ -170,12 +147,7 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable:
-<<<<<<<< HEAD:Assets/Resources/Skins/Standard/Dice/2.png.meta
-      02_0: -5225540622116197949
-========
-      gear_0: 9143868440440847147
->>>>>>>> origin/Develop:Assets/Resources/Icons/gear.png.meta
+    nameFileIdTable: {}
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 public class SkinManager
@@ -78,6 +79,18 @@ public class SkinManager
         success = true;
         
         // Retorna o sprite que foi carregado
+        return sprite;
+    }
+
+    internal static Sprite LoadBackground(string skinName)
+    {
+        string path = $"Skins/{skinName}/Background/Fundo";
+        var sprite = Resources.Load<Sprite>(path);
+        if (sprite == null)
+        {
+            Debug.LogError($"Thumbnail não encontrada em: {path}");
+            return Resources.Load<Sprite>($"Skins/Standard/Dice/Thumbnail"); // Fallback
+        }
         return sprite;
     }
 }

@@ -1,13 +1,5 @@
 fileFormatVersion: 2
-<<<<<<<< HEAD:Assets/Resources/Skins/HarryPotter/Board/Background.png.meta
 guid: 82c72e50b3f85ab4da7dc27aefb13722
-TextureImporter:
-  internalIDToNameTable:
-  - first:
-      213: 9041202351113249276
-    second: LudoHarry_0
-========
-guid: ef335d4956eb8294299f4b096732995d
 TextureImporter:
   internalIDToNameTable:
   - first:
@@ -16,7 +8,6 @@ TextureImporter:
   - first:
       213: -6966415301353165206
     second: volume-mute_1
->>>>>>>> origin/Develop:Assets/Resources/Icons/volume-mute.png.meta
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -58,9 +49,9 @@ TextureImporter:
   nPOTScale: 0
   lightmap: 0
   compressionQuality: 50
-  spriteMode: 1
+  spriteMode: 2
   spriteExtrude: 1
-  spriteMeshType: 0
+  spriteMeshType: 1
   alignment: 0
   spritePivot: {x: 0.5, y: 0.5}
   spritePixelsToUnits: 100
@@ -125,32 +116,45 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-<<<<<<<< HEAD:Assets/Resources/Skins/HarryPotter/Board/Background.png.meta
-      name: LudoHarry_0
-========
       name: volume-mute_0
->>>>>>>> origin/Develop:Assets/Resources/Icons/volume-mute.png.meta
       rect:
         serializedVersion: 2
-        x: 0
-        y: 0
-        width: 1048
-        height: 1048
+        x: 7
+        y: 13
+        width: 318
+        height: 486
       alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-<<<<<<<< HEAD:Assets/Resources/Skins/HarryPotter/Board/Background.png.meta
-      spriteID: cf12880d2adc87d70800000000000000
-      internalID: 9041202351113249276
-========
       spriteID: 030de4139f1f5bf20800000000000000
       internalID: 3437919943143641136
->>>>>>>> origin/Develop:Assets/Resources/Icons/volume-mute.png.meta
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: volume-mute_1
+      rect:
+        serializedVersion: 2
+        x: 362
+        y: 184
+        width: 143
+        height: 144
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a6eaffc6132525f90800000000000000
+      internalID: -6966415301353165206
       vertices: []
       indices: 
       edges: []
@@ -159,11 +163,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-<<<<<<<< HEAD:Assets/Resources/Skins/HarryPotter/Board/Background.png.meta
-    spriteID: 5e97eb03825dee720800000000000000
-========
-    spriteID: 83b560cc05ead7e4cb1d931d34607e00
->>>>>>>> origin/Develop:Assets/Resources/Icons/volume-mute.png.meta
+    spriteID: 
     internalID: 0
     vertices: []
     indices: 
@@ -172,13 +172,7 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable:
-<<<<<<<< HEAD:Assets/Resources/Skins/HarryPotter/Board/Background.png.meta
-      LudoHarry_0: 9041202351113249276
-========
-      volume-mute_0: 3437919943143641136
-      volume-mute_1: -6966415301353165206
->>>>>>>> origin/Develop:Assets/Resources/Icons/volume-mute.png.meta
+    nameFileIdTable: {}
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

@@ -9,6 +9,7 @@ public class LocalSkinManager : MonoBehaviour
     [Header("Referências da Cena")]
     [Tooltip("Arraste o SpriteRenderer do objeto Tabuleiro aqui.")]
     public SpriteRenderer boardRenderer;
+    public SpriteRenderer backgroundRenderer;
 
     // Armazena a skin que o jogador local selecionou
     private string _localPlayerSelectedSkin = "Standard"; // Padrão inicial
@@ -74,6 +75,7 @@ public class LocalSkinManager : MonoBehaviour
 
         _isInitialized = true; // Marca como inicializado
         ApplySkinToBoard();
+        ApplySkinToBackground();
 
         // Notifica outros scripts que podem estar esperando pela skin local
         // (Alternativa ao Invoke nos outros scripts, ou eles podem simplesmente checar _isInitialized)
@@ -92,6 +94,28 @@ public class LocalSkinManager : MonoBehaviour
         {
             boardRenderer.sprite = SkinManager.LoadBoardBackground(_localPlayerSelectedSkin);
             if (boardRenderer.sprite == null)
+            {
+                Debug.LogWarning($"[LocalSkinManager] Não foi possível carregar o fundo do tabuleiro para a skin local: '{_localPlayerSelectedSkin}'. Verifique o caminho em Resources e o nome do arquivo 'background'.");
+            }
+        }
+        else
+        {
+            Debug.LogWarning("[LocalSkinManager] Referência do 'boardRenderer' (SpriteRenderer do Tabuleiro) não configurada no Inspector.");
+        }
+    }
+
+    void ApplySkinToBackground()
+    {
+        if (!_isInitialized)
+        {
+            Debug.LogWarning("[LocalSkinManager] Tentando aplicar skin ao fundo antes da inicialização da skin local.");
+            return;
+        }
+
+        if (backgroundRenderer != null)
+        {
+            backgroundRenderer.sprite = SkinManager.LoadBackground(_localPlayerSelectedSkin);
+            if (backgroundRenderer.sprite == null)
             {
                 Debug.LogWarning($"[LocalSkinManager] Não foi possível carregar o fundo do tabuleiro para a skin local: '{_localPlayerSelectedSkin}'. Verifique o caminho em Resources e o nome do arquivo 'background'.");
             }
