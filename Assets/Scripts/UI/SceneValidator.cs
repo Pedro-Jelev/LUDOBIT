@@ -20,7 +20,7 @@ public class SceneValidator : NetworkBehaviour
             return;
         }
 
-        NetworkManager.Singleton.SceneManager.OnLoadEventCompleted += OnSceneLoaded;
+        // NetworkManager.Singleton.SceneManager.OnLoadEventCompleted += OnSceneLoaded;
         isInitialized = true;
     }
 
@@ -61,7 +61,7 @@ public class SceneValidator : NetworkBehaviour
     {
         if (isInitialized && NetworkManager.Singleton != null)
         {
-            NetworkManager.Singleton.SceneManager.OnLoadEventCompleted -= OnSceneLoaded;
+            // NetworkManager.Singleton.SceneManager.OnLoadEventCompleted -= OnSceneLoaded;
         }
     }
 }

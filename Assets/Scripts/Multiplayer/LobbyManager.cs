@@ -55,6 +55,7 @@ public class LobbyManager : NetworkBehaviour
   private string playerName;
   private bool alreadyStartedGame;
   public string RelayJoinCode;
+  public bool joinedGame;
 
   private void Start()
   {
@@ -167,8 +168,9 @@ public class LobbyManager : NetworkBehaviour
         if (!IsLobbyHost())
         {
           Debug.Log("Relay Code: " + joinedLobby.Data[KEY_RELAY_CODE].Value);
-          if (joinedLobby.Data[KEY_RELAY_CODE].Value != "")
+          if (joinedLobby.Data[KEY_RELAY_CODE].Value != "" && !joinedGame)
           {
+            joinedGame = true;
             JoinGame(joinedLobby.Data[KEY_RELAY_CODE].Value);
           }
         }
@@ -190,8 +192,11 @@ public class LobbyManager : NetworkBehaviour
           joinedLobby = null;
         }
 
-        if (joinedLobby.Players.Count == 2 && IsLobbyHost() && !alreadyStartedGame) {
+        if (joinedLobby.Players.Count == 2 && IsLobbyHost() && !alreadyStartedGame)
+        {
           // Start game if there are 2 players in the lobby
+          Debug.Log("Starting game");
+          PrintPlayers();
           StartGame();
         }
       }
@@ -238,27 +243,27 @@ public class LobbyManager : NetworkBehaviour
       int maxPlayers = 4;
       bool isPrivate = false;
 
-      // Criar alocação no Relay
-      Allocation allocation = await RelayService.Instance.CreateAllocationAsync(maxPlayers);
-      string joinCode = await RelayService.Instance.GetJoinCodeAsync(allocation.AllocationId);
+      // // Criar alocação no Relay
+      // Allocation allocation = await RelayService.Instance.CreateAllocationAsync(maxPlayers);
+      // string joinCode = await RelayService.Instance.GetJoinCodeAsync(allocation.AllocationId);
 
-      // Configurar RelayServerData
-      RelayServerData relayServerData = new RelayServerData(
-            host: allocation.RelayServer.IpV4,
-            port: (ushort)allocation.RelayServer.Port,
-            allocationId: allocation.AllocationIdBytes,
-            connectionData: allocation.ConnectionData,
-            hostConnectionData: allocation.ConnectionData,
-            key: allocation.Key,
-            isSecure: true,
-            isWebSocket: false
-        );
+      // // Configurar RelayServerData
+      // RelayServerData relayServerData = new RelayServerData(
+      //       host: allocation.RelayServer.IpV4,
+      //       port: (ushort)allocation.RelayServer.Port,
+      //       allocationId: allocation.AllocationIdBytes,
+      //       connectionData: allocation.ConnectionData,
+      //       hostConnectionData: allocation.ConnectionData,
+      //       key: allocation.Key,
+      //       isSecure: true,
+      //       isWebSocket: false
+      //   );
 
-      // Configurar o transporte
-      NetworkManager.Singleton.GetComponent<UnityTransport>().SetRelayServerData(relayServerData);
+      // // Configurar o transporte
+      // NetworkManager.Singleton.GetComponent<UnityTransport>().SetRelayServerData(relayServerData);
 
-      // Iniciar o host
-      NetworkManager.Singleton.StartHost();
+      // // Iniciar o host
+      // NetworkManager.Singleton.StartHost();
 
       // Criar o lobby com os dados do Relay
       Player player = GetPlayer();
@@ -268,14 +273,15 @@ public class LobbyManager : NetworkBehaviour
         IsPrivate = isPrivate,
         Data = new Dictionary<string, DataObject>
             {
-                { KEY_RELAY_CODE, new DataObject(DataObject.VisibilityOptions.Public, joinCode) }
+                { KEY_RELAY_CODE, new DataObject(DataObject.VisibilityOptions.Public, "") },
+                { KEY_START_GAME, new DataObject(DataObject.VisibilityOptions.Public, "0") }
             }
       };
 
       Lobby lobby = await LobbyService.Instance.CreateLobbyAsync(PlayerData.Instance.NomeUsuario, maxPlayers, options);
       joinedLobby = lobby;
       heartbeatTimer = 15f;
-      Debug.Log($"Lobby criado com código: {lobby.LobbyCode} e Relay: {joinCode}");
+      Debug.Log($"Lobby criado com código: {lobby.LobbyCode} e Relay: {""}");
     }
     catch (Exception e)
     {
@@ -322,6 +328,16 @@ public class LobbyManager : NetworkBehaviour
     {
       Player = player,
     });
+
+    if (IsHost)
+    {
+      await LobbyService.Instance.UpdateLobbyAsync(joinedLobby.Id, new UpdateLobbyOptions
+      {
+        Data = new Dictionary<string, DataObject> {
+                    {KEY_START_GAME, new DataObject(DataObject.VisibilityOptions.Public, "1")}
+                }
+      });
+    }
 
     OnJoinedLobby?.Invoke(this, new LobbyEventArgs { lobby = joinedLobby });
     // try
@@ -451,13 +467,14 @@ public class LobbyManager : NetworkBehaviour
         IsLocked = true
       });
 
+      CreateRelay();
 
       Debug.Log($"Host: {NetworkManager.Singleton.IsHost}");
       Debug.Log("Antes de carregar a cena...");
 
       // 3. Carregar a cena do jogo para todos os clientes
       //    Substitua "SuaCenaDeJogo" pelo nome real da sua cena.
-      NetworkManager.Singleton.SceneManager.LoadScene("Sala", UnityEngine.SceneManagement.LoadSceneMode.Single);
+      SceneManager.LoadScene("Sala", UnityEngine.SceneManagement.LoadSceneMode.Single);
       Debug.Log("Depois de chamar o LoadScene...");
 
     }
@@ -514,6 +531,7 @@ public class LobbyManager : NetworkBehaviour
 
   public async void CreateRelay()
   {
+    Debug.Log("Creating Relay...");
     try
     {
       Allocation allocation = await RelayService.Instance.CreateAllocationAsync(3);
