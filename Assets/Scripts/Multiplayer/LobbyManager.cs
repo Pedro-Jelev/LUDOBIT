@@ -27,7 +27,7 @@ public class LobbyManager : NetworkBehaviour
 
   public const string KEY_PLAYER_NAME = "PlayerName";
   public const string KEY_RELAY_CODE = "RelayJoinCode";
-
+  public const string KEY_LOBBY_CODE = "LobbyCode";
   public const string KEY_PLAYER_CHARACTER = "Character";
   public const string KEY_GAME_MODE = "GameMode";
   public const string KEY_START_GAME = "StartGame";
@@ -81,7 +81,6 @@ public class LobbyManager : NetworkBehaviour
   private void Update()
   {
     if (!isServicesInitialized) return;
-    HandleRefreshLobbyList();
     HandleLobbyHeartbeat();
     HandleLobbyPolling();
   }
@@ -243,16 +242,27 @@ public class LobbyManager : NetworkBehaviour
         Player = player,
         IsPrivate = isPrivate,
         Data = new Dictionary<string, DataObject>
-            {
-                { KEY_RELAY_CODE, new DataObject(DataObject.VisibilityOptions.Public, "") },
-                { KEY_START_GAME, new DataObject(DataObject.VisibilityOptions.Public, "0") }
-            }
+        {
+          { KEY_RELAY_CODE, new DataObject(DataObject.VisibilityOptions.Public, "") },
+          { KEY_START_GAME, new DataObject(DataObject.VisibilityOptions.Public, "0") },
+          { KEY_LOBBY_CODE, new DataObject(DataObject.VisibilityOptions.Public, "...") }
+        }
       };
 
       Lobby lobby = await LobbyService.Instance.CreateLobbyAsync(PlayerData.Instance.NomeUsuario, maxPlayers, options);
       joinedLobby = lobby;
+
+      await LobbyService.Instance.UpdateLobbyAsync(lobby.Id, new UpdateLobbyOptions
+      {
+        Data = new Dictionary<string, DataObject>
+        {
+          { KEY_RELAY_CODE, new DataObject(DataObject.VisibilityOptions.Public, "") },
+          { KEY_START_GAME, new DataObject(DataObject.VisibilityOptions.Public, "0") },
+          { KEY_LOBBY_CODE, new DataObject(DataObject.VisibilityOptions.Public, lobby.LobbyCode) }
+        }
+      });
+
       heartbeatTimer = 15f;
-      Debug.Log($"Lobby criado com código: {lobby.LobbyCode} e Relay: {""}");
     }
     catch (Exception e)
     {
@@ -260,7 +270,6 @@ public class LobbyManager : NetworkBehaviour
       NetworkManager.Singleton.Shutdown();
     }
   }
-
 
   public async void RefreshLobbyList()
   {

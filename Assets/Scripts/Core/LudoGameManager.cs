@@ -4,6 +4,8 @@ using System.Linq;
 using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.Networking;
+using System.Text;
 
 public class LudoGameManager : NetworkBehaviour
 {
@@ -21,6 +23,7 @@ public class LudoGameManager : NetworkBehaviour
     public NetworkVariable<int> lastDiceRollResult = new NetworkVariable<int>(0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
     public NetworkVariable<bool> needsToMovePawn = new NetworkVariable<bool>(false, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
     public NetworkVariable<bool> isGameOver = new NetworkVariable<bool>(false, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
+    private const string API_URL = "https://ludobit.onrender.com/api/registrar_partida";
 
     public const float TurnDuration = 45f; // Duração de cada turno em segundos.
     private NetworkVariable<float> turnTimer = new NetworkVariable<float>(0f, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
@@ -72,7 +75,7 @@ public class LudoGameManager : NetworkBehaviour
         if (currentPlayerTurnColor != null) currentPlayerTurnColor.OnValueChanged -= OnTurnColorChanged;
         if (turnTimer != null) turnTimer.OnValueChanged -= OnTimerValueChanged;
     }
-    
+
     private void OnTurnColorChanged(PlayerDataManager.PlayerColor previousColor, PlayerDataManager.PlayerColor newColor)
     {
         // Verifica se a instância do QuadrantHighlighter existe na cena.
@@ -164,7 +167,7 @@ public class LudoGameManager : NetworkBehaviour
         if (isGameOver.Value)
         {
             // Para o timer se o jogo acabar.
-            if(serverTurnTimerCoroutine != null) StopCoroutine(serverTurnTimerCoroutine);
+            if (serverTurnTimerCoroutine != null) StopCoroutine(serverTurnTimerCoroutine);
             return;
         }
 
@@ -262,48 +265,152 @@ public class LudoGameManager : NetworkBehaviour
         // 3. Mostra no console do SERVIDOR quem venceu
         Debug.LogWarning($"!!!!!!!!!! FIM DE JOGO !!!!!!!!!!");
         Debug.LogWarning($"O Vencedor é o Jogador {winnerId} (Cor: {winnerInfo.color})!");
-        
-        // 4. Envia um comando para TODOS os clientes para que eles também saibam quem venceu
+
+        // 4. (NOVO) O servidor registra a partida no banco de dados ANTES de anunciar aos clientes
+        StartCoroutine(CallRegisterMatchAPI(winnerId));
+
+        // 5. Envia um comando para TODOS os clientes para que eles também saibam quem venceu
         AnnounceWinnerClientRpc(winnerId, winnerInfo.color);
     }
 
+    private IEnumerator CallRegisterMatchAPI(ulong winnerId)
+    {
+        // Esta função só deve rodar no servidor
+        if (!IsServer) yield break;
+
+        Debug.Log("Servidor está preparando os dados para enviar à API...");
+
+        // 1. Construir a lista de jogadores para enviar
+        List<JogadorData> listaDeJogadores = new List<JogadorData>();
+        foreach (var client_id in NetworkManager.Singleton.ConnectedClientsIds)
+        {
+            // Você precisará de uma forma de obter a posição final e a cor de cada jogador.
+            // Este é um exemplo, você pode precisar adaptar à sua lógica de "PlayerDataManager"
+            // PlayerDataManager.PlayerInfo playerInfo = PlayerDataManager.Instance.GetPlayerInfo(client_id);
+
+            listaDeJogadores.Add(new JogadorData
+            {
+                ID_Jogador = client_id,
+                PosicaoFinal = (client_id == winnerId) ? 1 : 2, // Lógica de exemplo para a posição
+                CorPeaoNaPartida = "Azul" // Lógica de exemplo para a cor
+                // CorPeaoNaPartida = playerInfo.color.ToString() // Exemplo real
+            });
+        }
+
+        // 2. Criar o objeto principal da partida
+        PartidaData partida = new PartidaData
+        {
+            ID_Vencedor = winnerId,
+            jogadores = listaDeJogadores
+        };
+
+        // 3. Serializar para JSON
+        string jsonData = JsonUtility.ToJson(partida);
+        Debug.Log($"Enviando para a API: {jsonData}");
+
+        // 4. Fazer a requisição POST
+        using (UnityWebRequest request = new UnityWebRequest(API_URL, "POST"))
+        {
+            byte[] bodyRaw = Encoding.UTF8.GetBytes(jsonData);
+            request.uploadHandler = new UploadHandlerRaw(bodyRaw);
+            request.downloadHandler = new DownloadHandlerBuffer();
+            request.SetRequestHeader("Content-Type", "application/json");
+
+            yield return request.SendWebRequest();
+
+            if (request.result == UnityWebRequest.Result.ConnectionError || request.result == UnityWebRequest.Result.ProtocolError)
+            {
+                Debug.LogError($"Erro ao chamar a API: {request.error}");
+                Debug.LogError($"Resposta da API: {request.downloadHandler.text}");
+            }
+            else
+            {
+                Debug.Log($"Partida registrada com sucesso! Resposta: {request.downloadHandler.text}");
+            }
+        }
+    }
+
+    // A função EndGameWithoutWinner permanece a mesma, se aplicável
     public void EndGameWithoutWinner()
     {
-        if (!IsServer) return; // Apenas o servidor pode iniciar o fim do jogo
-
+        // Adicionar uma verificação para garantir que só o servidor execute é uma boa prática.
+        if (!IsServer) return;
 
         isGameOver.Value = true;
-
-        Debug.LogWarning($"!!!!!!!!!! FIM DE JOGO !!!!!!!!!!");
-        Debug.LogWarning($"O jogo terminou sem um vencedor definido.");
+        Debug.LogWarning($"!!!!!!!!!! [SERVIDOR] FIM DE JOGO SEM VENCEDOR !!!!!!!!!!");
         
+        // O servidor agora APENAS anuncia o fim do jogo para todos os clientes.
         AnnounceGameEndedClientRpc();
-
-        Invoke(nameof(LoadNextScene), 3f); // Carrega a cena 'MainMenu' em 3 segundos
     }
 
     [ClientRpc]
     private void AnnounceGameEndedClientRpc()
     {
-        Debug.Log("O jogo terminou no cliente.");
-    }
+        // Este código agora executa em TODOS os clientes.
+        Debug.Log("[CLIENTE] O jogo terminou sem um vencedor definido.");
 
-    private void LoadNextScene()
-    {
-        SceneManager.LoadScene("MainMenu");
+        StartCoroutine(LoadSceneAfterDelay("HomePage", 3f));
     }
 
     [ClientRpc]
     private void AnnounceWinnerClientRpc(ulong winnerId, PlayerDataManager.PlayerColor winnerColor)
     {
-        SoundManager.Instance.PlaySomDeVitoria();
-        // Este código será executado em CADA MÁQUINA (servidor e clientes).
-        // É aqui que você colocaria a lógica para mostrar um pop-up de "Fim de Jogo".
-        // Por enquanto, vamos apenas mostrar no console de cada jogador.
-        string winnerMessage = $"FIM DE JOGO! O jogador {winnerColor.ToString().ToUpper()} VENCEU!";
-        Debug.Log(winnerMessage);
-        
-        // Futuramente, você pode chamar algo como:
-        // UIManager.Instance.ShowGameOverPopup(winnerMessage);
+        // Pega o ID do cliente local (a máquina que está executando este código)
+        ulong localClientId = NetworkManager.Singleton.LocalClientId;
+
+        Debug.LogWarning("-----------------------------------------");
+        Debug.Log($"[CLIENTE] RPC AnnounceWinnerClientRpc recebido!");
+        Debug.Log($"[CLIENTE] Meu ID local é: {localClientId}");
+        Debug.Log($"[CLIENTE] O ID do vencedor anunciado pelo servidor é: {winnerId}");
+
+        // Compara os IDs
+        bool souOVencedor = (localClientId == winnerId);
+
+        Debug.Log($"[CLIENTE] Resultado da comparação (souOVencedor): {souOVencedor}");
+
+        if (souOVencedor)
+        {
+            Debug.LogWarning("[CLIENTE] DECISÃO: EU SOU O VENCEDOR! Preparando para carregar a cena 'Vitoria'.");
+            SoundManager.Instance.PlaySomDeVitoria();
+            StartCoroutine(LoadSceneAfterDelay("Vitoria", 3f));
+        }
+        else
+        {
+            Debug.LogError("[CLIENTE] DECISÃO: EU PERDI! Preparando para carregar a cena 'Derrota'.");
+            // SoundManager.Instance.PlaySomDeDerrota(); // Descomente se tiver
+            StartCoroutine(LoadSceneAfterDelay("Derrota", 3f));
+        }
+        Debug.LogWarning("-----------------------------------------");
     }
+
+    private IEnumerator LoadSceneAfterDelay(string sceneName, float delay)
+    {
+        Debug.Log($"[CLIENTE] Aguardando {delay} segundos para carregar a cena: {sceneName}");
+        yield return new WaitForSeconds(delay);
+
+        Debug.LogWarning($"[CLIENTE] FIM DA ESPERA. Desligando NetworkManager e carregando a cena '{sceneName}' AGORA.");
+        
+        // É crucial desligar a sessão de rede antes de carregar uma cena que não é de rede.
+        if (NetworkManager.Singleton != null)
+        {
+            NetworkManager.Singleton.Shutdown();
+        }
+        
+        SceneManager.LoadScene(sceneName);
+    }
+}
+
+[System.Serializable]
+public class JogadorData
+{
+    public ulong ID_Jogador;
+    public int PosicaoFinal;
+    public string CorPeaoNaPartida;
+}
+
+[System.Serializable]
+public class PartidaData
+{
+    public ulong ID_Vencedor;
+    public List<JogadorData> jogadores;
 }
