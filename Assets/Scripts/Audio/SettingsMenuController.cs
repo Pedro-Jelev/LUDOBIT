@@ -72,4 +72,9 @@ public class SettingsMenuController : MonoBehaviour
         // Inverte o estado atual do painel (se está ativo, desativa, e vice-versa)
         settingsPanel.SetActive(!settingsPanel.activeSelf);
     }
+
+    public void LeaveGame()
+    {
+        LudoGameManager.Instance.EndGameWithoutWinner();
+    }
 }

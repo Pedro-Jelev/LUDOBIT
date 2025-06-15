@@ -3,6 +3,7 @@ using System.Collections;
 using System.Linq;
 using Unity.Netcode;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public class LudoGameManager : NetworkBehaviour
 {
@@ -264,6 +265,32 @@ public class LudoGameManager : NetworkBehaviour
         
         // 4. Envia um comando para TODOS os clientes para que eles também saibam quem venceu
         AnnounceWinnerClientRpc(winnerId, winnerInfo.color);
+    }
+
+    public void EndGameWithoutWinner()
+    {
+        if (!IsServer) return; // Apenas o servidor pode iniciar o fim do jogo
+
+
+        isGameOver.Value = true;
+
+        Debug.LogWarning($"!!!!!!!!!! FIM DE JOGO !!!!!!!!!!");
+        Debug.LogWarning($"O jogo terminou sem um vencedor definido.");
+        
+        AnnounceGameEndedClientRpc();
+
+        Invoke(nameof(LoadNextScene), 3f); // Carrega a cena 'MainMenu' em 3 segundos
+    }
+
+    [ClientRpc]
+    private void AnnounceGameEndedClientRpc()
+    {
+        Debug.Log("O jogo terminou no cliente.");
+    }
+
+    private void LoadNextScene()
+    {
+        SceneManager.LoadScene("MainMenu");
     }
 
     [ClientRpc]

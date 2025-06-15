@@ -515,7 +515,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   isSafeSquare: 1
-  globalTileId: 100
+  globalTileId: 105
   pawnsOnThisTile: []
 --- !u!1 &2077790412313797085
 GameObject:
@@ -609,7 +609,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   isSafeSquare: 1
-  globalTileId: 100
+  globalTileId: 103
   pawnsOnThisTile: []
 --- !u!1 &2460956325589648509
 GameObject:
@@ -703,7 +703,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   isSafeSquare: 1
-  globalTileId: 100
+  globalTileId: 104
   pawnsOnThisTile: []
 --- !u!1 &2811963479483960637
 GameObject:
@@ -750,7 +750,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   isSafeSquare: 1
-  globalTileId: 100
+  globalTileId: 101
   pawnsOnThisTile: []
 --- !u!1 &2825465652457376290
 GameObject:
@@ -1408,7 +1408,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   isSafeSquare: 1
-  globalTileId: 100
+  globalTileId: 102
   pawnsOnThisTile: []
 --- !u!1 &4940529334523779574
 GameObject:

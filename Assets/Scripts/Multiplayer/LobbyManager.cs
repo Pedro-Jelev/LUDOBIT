@@ -240,7 +240,7 @@ public class LobbyManager : NetworkBehaviour
   {
     try
     {
-      int maxPlayers = 4;
+      int maxPlayers = 2;
       bool isPrivate = false;
 
       // // Criar alocação no Relay
